@@ -1,0 +1,51 @@
+# ── VERİ — hiçbir koşulda commit edilmez ────────────────────────────────
+# Ham ve türetilmiş veri makinede kalır. Repoda yalnızca MANIFEST.md'deki
+# hash + indirme tarihi durur; veriyi yeniden üretmek için o yeterli.
+data/
+*.csv
+*.tsv
+*.parquet
+*.jsonl
+*.jsonl.gz
+*.csv.gz
+*.duckdb
+*.duckdb.wal
+*.sqlite
+
+# ── Model çıktıları (büyük binary, yeniden üretilebilir) ────────────────
+models/
+*.pkl
+*.joblib
+*.txt.model
+*.lgb
+
+# ── Gizli dosyalar ─────────────────────────────────────────────────────
+.env
+.env.*
+*.key
+secrets.*
+
+# ── Python ─────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# ── Notebook gürültüsü ─────────────────────────────────────────────────
+.ipynb_checkpoints/
+
+# ── Editör / OS ────────────────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Raporlar (üretilen figürler; kaynak koddan yeniden çıkar) ──────────
+reports/figures/

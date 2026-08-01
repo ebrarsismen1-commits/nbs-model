@@ -1,0 +1,23 @@
+# NBS — bagimliliklar
+#
+# KURAL: Bu projede dis yapay zeka servisi kullanilmaz.
+# Ne LLM API'si (openai, anthropic, google-generativeai),
+# ne hazir model servisi, ne de transformers tabanli bir katman.
+# Model bu makinede, bu veriyle, bu kodla egitilir.
+# Yeni bir paket eklenmeden once bu kural hatirlanir.
+
+# Veri
+duckdb==1.5.5
+pyarrow==25.0.0
+pandas==3.0.5
+numpy==2.5.1
+
+# Model
+lightgbm
+scikit-learn
+
+# Gorsel
+matplotlib
+
+# Test
+pytest
