@@ -29,7 +29,27 @@ src/        →  fonksiyon olarak yaz
 tests/      →  davranışını kilitle
 ```
 
+## Çalıştırma
+
+```
+.venv/Scripts/python.exe -m jupyter lab notebooks/
+```
+
+Çekirdek olarak `.venv` seçilmeli — sistem Python'unda `duckdb` yok.
+
 ## Mevcut dosyalar
 
-- `nrf_demo.py` — NRF9.3'ün gerçek ürünlerde nasıl davrandığını gösteren taslak.
-  Referans değerler ABD DV'si; TÜBER kararı verilmedi. Kalıcı değil.
+- `01_x_dagilimi.ipynb` — X ekseninin dağılımı. Kalibrasyonun neden gerektiği,
+  NOVA gruplarına göre yayılım, TÜBER–ABD farkının nerede yoğunlaştığı.
+- `nrf_demo.py` — NRF9.3'ün ilk denemesi. Referans değerler ABD DV'si,
+  TÜBER kararından önce yazıldı. Kalıcı değil, kayıt olarak duruyor.
+
+## Çıktılar neden commit'li
+
+Grafikleri görmek için defteri çalıştırmak gerekmesin diye. Bedeli: her
+çalıştırma git'te büyük bir değişiklik üretir. Defter sık değişmeye
+başlarsa çıktıları temizleyip commit etmeye geçeriz:
+
+```
+jupyter nbconvert --clear-output --inplace notebooks/*.ipynb
+```

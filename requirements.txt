@@ -19,5 +19,9 @@ scikit-learn
 # Gorsel
 matplotlib
 
+# Kesif (notebook)
+jupyter
+ipykernel
+
 # Test
 pytest
