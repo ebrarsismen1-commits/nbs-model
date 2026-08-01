@@ -49,11 +49,22 @@ MAKRO = (
 
 # Biyolojik gecerlilik. Veride negatif besin degerleri (protein -4,76) ve
 # tamsayi tasma sentinel'leri (9,22e+18 = 2^63) var; bu filtre opsiyonel degil.
+#
+# Her besinin ust siniri fizikten geliyor:
+#   makro besinler   <= 100 g/100g  (100 gramda 100 gramdan fazlasi olamaz)
+#   sodyum           <=  40 g/100g  (saf sofra tuzu agirlikca %39,3 sodyum)
+#
+# SODYUM SINIRI SONRADAN EKLENDI. Ilk surumde unutulmustu ve 58 urun
+# sodyum degeri gram yerine MILIGRAM girilmis halde geciyordu
+# (Salsa de soja: sodyum 6180, tuz 15,45 -> 15,45/2,5 = 6,18; 6180 = 6,18x1000).
+# Sonuc: salt/sodium korelasyonu 0,168 gorunuyordu, oysa gercek deger 0,987.
+# tests/test_data.py bu tur bir bosluk tekrar acilirsa kiriliyor.
 GECERLI = """
     proteins_100g BETWEEN 0 AND 100 AND fat_100g BETWEEN 0 AND 100
 AND carbohydrates_100g BETWEEN 0 AND 100 AND sugars_100g BETWEEN 0 AND 100
 AND fiber_100g BETWEEN 0 AND 100 AND salt_100g BETWEEN 0 AND 100
 AND "saturated-fat_100g" BETWEEN 0 AND 100
+AND sodium_100g BETWEEN 0 AND 40
 AND (proteins_100g + fat_100g + carbohydrates_100g) <= 100
 """
 

@@ -7,64 +7,64 @@
   "kaynak_dump": "OFF 2026-07-31 (bkz. MANIFEST.md)",
   "sinirlar": {
     "makro|erkek|pri": {
-      "alt": -1.810369,
+      "alt": -1.810217,
       "ust": 0.86,
-      "ortanca": -0.224041,
-      "n": 454230
+      "ortanca": -0.224,
+      "n": 454172
     },
     "tam|erkek|pri": {
-      "alt": -1.47445,
-      "ust": 3.252876,
-      "ortanca": 0.171718,
-      "n": 228087
+      "alt": -1.474356,
+      "ust": 3.252985,
+      "ortanca": 0.171761,
+      "n": 228068
     },
     "makro|erkek|turkiye_diyeti": {
-      "alt": -1.829246,
-      "ust": 0.802502,
-      "ortanca": -0.244452,
-      "n": 454230
+      "alt": -1.82904,
+      "ust": 0.802686,
+      "ortanca": -0.244379,
+      "n": 454172
     },
     "tam|erkek|turkiye_diyeti": {
-      "alt": -1.492263,
-      "ust": 3.187927,
-      "ortanca": 0.151612,
-      "n": 228087
+      "alt": -1.492186,
+      "ust": 3.187975,
+      "ortanca": 0.151641,
+      "n": 228068
     },
     "makro|kadin|pri": {
-      "alt": -1.797232,
-      "ust": 0.897335,
-      "ortanca": -0.211614,
-      "n": 454230
+      "alt": -1.797043,
+      "ust": 0.897367,
+      "ortanca": -0.211538,
+      "n": 454172
     },
     "tam|kadin|pri": {
-      "alt": -1.44397,
-      "ust": 3.298204,
+      "alt": -1.443946,
+      "ust": 3.29831,
       "ortanca": 0.210279,
-      "n": 228087
+      "n": 228068
     },
     "makro|kadin|turkiye_diyeti": {
-      "alt": -1.81901,
-      "ust": 0.838186,
-      "ortanca": -0.2331,
-      "n": 454230
+      "alt": -1.818777,
+      "ust": 0.838207,
+      "ortanca": -0.23301,
+      "n": 454172
     },
     "tam|kadin|turkiye_diyeti": {
-      "alt": -1.463514,
-      "ust": 3.231624,
-      "ortanca": 0.184718,
-      "n": 228087
+      "alt": -1.463485,
+      "ust": 3.231698,
+      "ortanca": 0.18479,
+      "n": 228068
     },
     "makro|abd_dv|pri": {
-      "alt": -1.776497,
+      "alt": -1.776169,
       "ust": 0.933661,
-      "ortanca": -0.182526,
-      "n": 454230
+      "ortanca": -0.182478,
+      "n": 454172
     },
     "tam|abd_dv|pri": {
-      "alt": -1.477926,
+      "alt": -1.477905,
       "ust": 2.999232,
-      "ortanca": 0.164392,
-      "n": 228087
+      "ortanca": 0.164439,
+      "n": 228068
     }
   }
 }

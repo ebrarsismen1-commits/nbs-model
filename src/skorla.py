@@ -89,9 +89,22 @@ def main() -> None:
     print("-" * 40)
     for g, r in ozet.iterrows():
         n = (ok["nova_group"] == g).sum()
-        print(f"{int(g):<7}{n:>9,}{r['X']:>8.1f}{r['Y']:>8.1f}{r['NBS']:>8.1f}")
-    mono = ozet["NBS"].is_monotonic_decreasing
-    print(f"\nmonotonik dusus: {'EVET' if mono else 'HAYIR'}")
+        not_ = "  <- artik, temsili degil" if int(g) == 2 else ""
+        print(f"{int(g):<7}{n:>9,}{r['X']:>8.1f}{r['Y']:>8.1f}{r['NBS']:>8.1f}{not_}")
+
+    # NOVA 2 ana olcege ait degil (docs/decisions.md adim 2). Yonlendirmeden
+    # kacan bir avuc urun burada kaliyor; monotoniklik onlarla olculmez.
+    ana = ozet.drop(index=2, errors="ignore")["NBS"]
+    print(f"\nana olcek (NOVA 1-3-4): {' > '.join(f'{v:.1f}' for v in ana)}")
+    print(f"monotonik dusus: {'EVET' if ana.is_monotonic_decreasing else 'HAYIR'}")
+    print(
+        "\nDIKKAT: NBS'nin NOVA boyunca dusmesi zayif bir gecerlilik kaniti --\n"
+        "Y zaten p1 ve p4'ten turuyor, yani bir kismi tanim geregi dogru.\n"
+        "Asil kanit X'in monotonikligi (X sutunu), cunku X modeli hic gormez."
+    )
+    xana = ozet.drop(index=2, errors="ignore")["X"]
+    print(f"X (NOVA 1-3-4): {' > '.join(f'{v:.1f}' for v in xana)} -> "
+          f"{'monotonik' if xana.is_monotonic_decreasing else 'DEGIL'}")
 
     baslik("3. Durum dagilimi")
     for d, n in df["durum"].value_counts().items():
