@@ -49,3 +49,6 @@ desktop.ini
 
 # ── Raporlar (üretilen figürler; kaynak koddan yeniden çıkar) ──────────
 reports/figures/
+
+# Uretilen deliverable (script yeniden uretir; doldurulan kopya ayri tutulur)
+reports/*.xlsx
