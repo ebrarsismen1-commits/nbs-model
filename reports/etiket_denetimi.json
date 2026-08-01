@@ -1,0 +1,17 @@
+{
+  "n": 454172,
+  "additives_dolu": 449954,
+  "kural_ateslemeleri": {
+    "K1_islenmemis_katki": 3185,
+    "K2_saf_yag": 337,
+    "K3_saf_seker": 468,
+    "K4_saf_tuz": 83,
+    "K5_ultra_katkisiz": 377
+  },
+  "en_az_bir_kural": 4071,
+  "en_az_bir_kural_oran": 0.008963564464564085,
+  "model_etiket_ayrismasi": 0.10636719128435923,
+  "celiski_ayrisanlarda": 0.011840443809642096,
+  "celiski_uyusanlarda": 0.008621135703427018,
+  "not": "Bu oran ALT SINIRDIR. Kurallar yalnizca tanimsal celiskileri yakalar; yakalanamayan hatalar da vardir."
+}
