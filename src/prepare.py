@@ -63,6 +63,7 @@ MACRO_COLS = [
 MICRO_COLS = [
     "vitamin-a_100g",
     "vitamin-c_100g",
+    "vitamin-e_100g",
     "vitamin-d_100g",
     "vitamin-b12_100g",
     "calcium_100g",

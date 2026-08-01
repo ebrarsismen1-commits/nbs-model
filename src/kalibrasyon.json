@@ -1,0 +1,70 @@
+{
+  "aciklama": "X ekseninin olcek sinirlari. Ham NRF'in bu araligi 0-100'e eslenir, disi kirpilir. Elle duzenlenmez -- src/kalibrasyon.py yeniden kosulur.",
+  "yuzdelikler": [
+    1.0,
+    99.0
+  ],
+  "kaynak_dump": "OFF 2026-07-31 (bkz. MANIFEST.md)",
+  "sinirlar": {
+    "makro|erkek|pri": {
+      "alt": -1.810369,
+      "ust": 0.86,
+      "ortanca": -0.224041,
+      "n": 454230
+    },
+    "tam|erkek|pri": {
+      "alt": -1.47445,
+      "ust": 3.252876,
+      "ortanca": 0.171718,
+      "n": 228087
+    },
+    "makro|erkek|turkiye_diyeti": {
+      "alt": -1.829246,
+      "ust": 0.802502,
+      "ortanca": -0.244452,
+      "n": 454230
+    },
+    "tam|erkek|turkiye_diyeti": {
+      "alt": -1.492263,
+      "ust": 3.187927,
+      "ortanca": 0.151612,
+      "n": 228087
+    },
+    "makro|kadin|pri": {
+      "alt": -1.797232,
+      "ust": 0.897335,
+      "ortanca": -0.211614,
+      "n": 454230
+    },
+    "tam|kadin|pri": {
+      "alt": -1.44397,
+      "ust": 3.298204,
+      "ortanca": 0.210279,
+      "n": 228087
+    },
+    "makro|kadin|turkiye_diyeti": {
+      "alt": -1.81901,
+      "ust": 0.838186,
+      "ortanca": -0.2331,
+      "n": 454230
+    },
+    "tam|kadin|turkiye_diyeti": {
+      "alt": -1.463514,
+      "ust": 3.231624,
+      "ortanca": 0.184718,
+      "n": 228087
+    },
+    "makro|abd_dv|pri": {
+      "alt": -1.776497,
+      "ust": 0.933661,
+      "ortanca": -0.182526,
+      "n": 454230
+    },
+    "tam|abd_dv|pri": {
+      "alt": -1.477926,
+      "ust": 2.999232,
+      "ortanca": 0.164392,
+      "n": 228087
+    }
+  }
+}
