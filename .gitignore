@@ -52,3 +52,4 @@ reports/figures/
 
 # Uretilen deliverable (script yeniden uretir; doldurulan kopya ayri tutulur)
 reports/*.xlsx
+reports/*.docx
