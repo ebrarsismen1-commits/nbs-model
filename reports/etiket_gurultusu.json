@@ -1,0 +1,26 @@
+{
+  "yontem": "Confident Learning (Northcutt ve ark. 2021)",
+  "kat": 5,
+  "n": 454172,
+  "ornekleme_disi_dogruluk": 0.8174326026263178,
+  "sinif_esikleri": {
+    "1": 0.8816675795330507,
+    "2": 0.9260332006342464,
+    "3": 0.6643509766618447,
+    "4": 0.7027346324458611
+  },
+  "supheli_sayisi": 29291,
+  "supheli_orani": 0.06449318760293457,
+  "yeniden_egitim": {
+    "once": {
+      "dogruluk": 0.8235178470007427,
+      "makro_f1": 0.8352483778205855
+    },
+    "sonra": {
+      "dogruluk": 0.8260955043907554,
+      "makro_f1": 0.8419143172212963
+    }
+  },
+  "fark_puan": 0.25776573900127,
+  "baz_cizgi": 0.5912
+}
