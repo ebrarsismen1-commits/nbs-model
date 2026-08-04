@@ -77,35 +77,44 @@ Her faz bir öncekinin üstüne biner. Faz atlanmaz.
 ### Faz 0 — Temel ✅ TAMAM
 - [x] Repo + gitignore (veri kapısı çalışıyor, testle doğrulandı)
 - [x] OFF dump indi: 4.535.553 ürün, bütünlük doğrulandı
-- [x] Parquet'e çevrildi: 155 MB, 30 kolon, satır kaybı yok
-- [x] İlk profil: eğitilebilir küme 454.230, baz çizgi %59,12
+- [x] Parquet'e çevrildi: 157 MB, 31 kolon, satır kaybı yok
+- [x] İlk profil: eğitilebilir küme 454.172, baz çizgi %59,99
 
-### Faz 1 — Sözleşme
+### Faz 1 — Sözleşme ✅ TAMAM
 Amaç: veri bir daha sessizce değişmesin.
-- [ ] `MANIFEST.md` — kaynak URL, indirme tarihi, SHA256, satır sayısı
-- [ ] `tests/test_data.py` — beklenen satır sayısı, kolon tipleri, değer aralıkları
-- [ ] `data/processed/` — eğitim kümesini dondur (kod bazlı, tekrarlanabilir split)
+- [x] `MANIFEST.md` — kaynak URL, indirme tarihi, SHA256, satır sayısı
+- [x] `tests/test_data.py` — veri sözleşmesi; formüldeki her besin filtrede olmalı
+- [x] `data/processed/` — marka bazlı bölme, grup sızıntısı denetimiyle
 
-### Faz 2 — Özellik defteri + sızıntı kapısı
+### Faz 2 — Özellik defteri + sızıntı kapısı ✅ TAMAM
 Amaç: R²=0,999 bir daha sessizce olmasın.
-- [ ] `src/features.py` — her özellik "BDS'ye cebirsel bağlı mı?" etiketiyle kayıtlı
-- [ ] `src/nbs.py` — BDS formülü tek yerde tanımlı
-- [ ] `tests/test_leakage.py` — bağımlı özellik model girdisine giremez
+- [x] `src/features.py` — özellik kayıt defteri, rol bazlı (girdi/sızıntı/kıyas)
+- [x] `src/nbs.py` — formül tek yerde, öğrenilmez
+- [x] `tests/test_leakage.py` — kayıtsız kolon model matrisine giremez
 
-### Faz 3 — Bildiriyi yeniden üret  ← EN ÖNEMLİ FAZ
-Amaç: yenilik yapmadan önce mevcut sonucu doğrula.
-- [ ] Baz çizgi modelleri (çoğunluk sınıfı, lojistik regresyon)
-- [ ] LightGBM NOVA sınıflandırıcı
-- [ ] Hedef: genel doğruluk ~%67, NOVA 2 recall ~%95
-- [ ] Sonuç tutmazsa **dur ve nedenini bul** — sonraki fazlara geçme
+### Faz 3 — Doğru olanı kur ✅ TAMAM
+**Hedef değişti.** Başta "bildiriyi yeniden üret" yazıyordu. Eski kod
+incelenince o hedefin anlamsız olduğu görüldü: bildirideki sayılar dairesel
+bir kurulumdan çıkmıştı (hedef, modele verilen oranların ağırlıklı toplamıydı).
+Aynı daireyi yeniden üretmek doğru olanı üretmek değildir.
 
-### Faz 4 — Gerçek katkı
-Faz 3 yeşilse başlar. İkisi zorunlu, üçüncüsü fırsat:
-- [ ] Etiket gürültüsü: NOVA etiketlerindeki tutarsızlığı ölç ve modelle
-      (formdaki %58 iddiasının kanıtı buradan çıkar)
-- [ ] Belirsizlik: kalibre olasılık + conformal aralık
-      (BDS'nin hata payı buradan çıkar)
-- [ ] (opsiyonel) Eksik veri tahmini — kullanılabilir kümeyi büyütür
+Yeni hedef: daireyi kırıp doğrusunu kurmak.
+- [x] Baz çizgi modelleri (çoğunluk sınıfı %59,99, lojistik regresyon %70,66)
+- [x] LightGBM NOVA sınıflandırıcı — **%83,78**, makro F1 0,849
+- [x] Model yalnızca NOVA tahmin ediyor; NBS formülden hesaplanıyor
+- [x] Uçtan uca skorlama — 889.291 ürün
+
+### Faz 4 — Gerçek katkı 🟡 YARISI BİTTİ
+- [x] Etiket denetimi: tanımsal çelişki %0,90, model-etiket ayrışması %10,64.
+      **Formdaki %58 iddiası desteklenmedi.**
+- [x] Belirsizlik bandı: model emin değilse skor bastırılmıyor, bant taşınıyor
+- [x] Güven eşiği 0,65 — ölçülerek seçildi
+- [x] Duyarlılık analizi: skor referans seçimine dayanıklı (ρ > 0,98)
+- [ ] Conformal prediction — kalibre kapsama garantisi
+- [ ] Gürültülü etiketle öğrenme (confident learning)
+- [ ] Diyetisyen denetimi — form hazır, 301 öncelikli ürün bekliyor
+- [ ] USDA çapraz doğrulama
+- [ ] (opsiyonel) Eksik veri tahmini
 
 ### Faz 5 — TÜRKOMP
 - [ ] Eşleştirme katmanı: TÜRKOMP gıda bazlı, OFF ürün bazlı, NOVA etiketi yok
@@ -116,39 +125,67 @@ Faz 3 yeşilse başlar. İkisi zorunlu, üçüncüsü fırsat:
 
 ---
 
-## 4. Faz 3 neden en önemli faz
+## 4. Faz 3'ün hedefi neden değişti
 
-Yeni bir şey eklemeden önce eldeki sonucun tekrar üretilebildiğini görmek
-zorundayız. Üretilemezse geri kalan her şey kumun üstüne inşa edilir.
+Başlangıçta plan şuydu: *"yenilik yapmadan önce bildirinin sonucunu yeniden
+üret."* Mantıklı bir disiplindi — eldeki sonuç tekrar üretilemiyorsa üstüne
+bir şey inşa etmek anlamsızdır.
 
-Ayrıca faz 3 bir soruyu cevaplıyor: bildirideki %67,3 hangi kümede ölçüldü?
-Bugünkü ölçüme göre eğitilebilir küme 454.230 satır, bildiri ise 1,26 milyon
-diyor. İki sayı aynı şeyi göstermiyor. Faz 3 bunu netleştirir.
+Ama eski kod okunduğunda bildirideki sayıların **dairesel bir kurulumdan**
+çıktığı görüldü. Hedef değişken (NBS), modele girdi olarak verilen oranların
+ağırlıklı toplamıydı; model besin profilinden kalite öğrenmiyor, formülü
+ezberliyordu.
+
+Bu teşhis aslında kodun kendisinde yazılıydı:
+
+> `# ML imiz için x bileşeni değişmelidir, y x ten çıkarılan formüllerle`
+> `# oluşuyor zaten`
+
+O yüzden "yeniden üret" hedefi bırakıldı. Aynı daireyi tekrar çizmek
+doğrulama değil, hatayı tekrarlamaktır. Yerine "doğru olanı kur" kondu ve
+sonuç bildirininkinden **16,5 puan daha iyi** çıktı (%83,78 vs %67,3) —
+üstelik marka bazlı bölmeyle, yani daha zor koşullarda.
 
 ---
 
 ## 5. Açık kararlar
 
-Kod yazmadan önce cevaplanması gerekenler:
+**Kapananlar:**
+- ~~BDS formülünün tam tanımı~~ → `src/nbs.py`, kaynaklarıyla (`docs/decisions.md`)
+- ~~Güven eşiği~~ → 0,65, ölçülerek
+- ~~Yönlendirme kuralı~~ → `p₂ ≥ 0,5` mutfak ölçeğine
 
-1. **Mikro besinler BDS'ye girecek mi?** 238.631 üründe makro+NOVA+4 mikro
-   birden dolu. Girerse "makro ve mikro" iddiası doğru olur, küme küçülür.
-   Girmezse iddia metinden çıkarılmalı.
-2. **BDS formülünün tam tanımı ne?** Ağırlıklar nereden geliyor, hangi
-   kılavuza dayanıyor? `src/nbs.py` yazılmadan önce yazılı olmalı.
-3. **Arketip ağırlıkları kim belirliyor?** Diyetisyen mi, literatür mü?
-   Kullanıcı anketi ise etik kurul onayı gerekir.
+**Açık kalanlar:**
+
+1. **Mikro besinler ana profile girecek mi?** 228.087 üründe tam profil
+   (makro + 9 mikro) hesaplanabiliyor. Şu an birincil hat makro profili
+   kullanıyor. Tam profile geçmek "makro ve mikro" iddiasını doğrular ama
+   kümeyi yarıya indirir. Duyarlılık analizi tam profil için de koşulmalı.
+2. **Arketip ağırlıkları kim belirliyor?** Diyetisyen mi, literatür mü?
+   Kullanıcı anketi ise **etik kurul onayı gerekir** — formda "gerekmez"
+   işaretli, bu çelişki iş paketi başlamadan çözülmeli.
+3. **`w` = 0,5 kalacak mı?** Besin ile işlenme eşit ağırlıkta. Gerekçesi
+   yok, sadece nötr başlangıç.
+4. **Kadın demir aralığı** (11–16 mg), **çinko-fitat bağımlılığı**,
+   **şeker referansı** (TÜBER sayısal sınır vermiyor) — `src/config.py`
+   içinde ACIK-1, ACIK-2, ACIK-3 olarak işaretli.
 
 ---
 
-## 6. Formla ilişkisi
+## 6. Yayına taşınmaması gerekenler
 
-Bu plandan çıkan sonuçlar BAP formundaki şu maddeleri düzeltecek:
+Başvuru formu onaylandı ve değişmiyor. Ama aşağıdakiler **makaleye
+taşınmamalı**; makale henüz yazılmadı.
 
-| Bulgu | Formda düzeltilecek yer |
+| İfade | Ölçülen gerçek |
 |---|---|
-| Eğitilebilir küme 454K, 1,26M değil | Yöntem, ön çalışma bulguları |
-| Baz çizgi %59,12 | Yöntem — raporlanmalı, şu an yok |
-| Arora atfı hatalı (yazarlar yanlış) | Kaynakça |
-| Mikro besin verisi mevcut | Özet, özgün değer |
-| %58 etiket tutarsızlığı kanıtı | Faz 4 çıktısı; kanıtlanana kadar yumuşatılmalı |
+| "1,26 milyon üründe doğrulandı" | 1,26M temizlenmiş veri boyutuydu; eğitim kümesi 454.172 |
+| "NOVA etiketlerinde %58 tutarsızlık" | Tanımsal çelişki %0,90; model-etiket ayrışması %10,64 |
+| "50'den fazla türetilmiş özellik" | Bildiride 4 oran; bugünkü hatta 8 |
+| Arora atfı | Yazar adları hatalı — doğrusu Arora, N. … Bagler, G. |
+| "sustainability impact derived from NOVA" | İngilizcede çevresel ayak izi demek; kastedilen uzun vadeydi |
+| Baz çizgi raporlanmamış | %59,99 — bu sayı olmadan doğruluk yorumlanamaz |
+
+Bunların hiçbiri yayınlanmış bildiride sayısal olarak geçmiyor (%58 yalnızca
+formda). Yani düzeltilecek bir yayın yok; sadece tekrarlanmaması gereken
+ifadeler var.
