@@ -53,3 +53,6 @@ reports/figures/
 # Uretilen deliverable (script yeniden uretir; doldurulan kopya ayri tutulur)
 reports/*.xlsx
 reports/*.docx
+
+# USDA ham CSV (2,4 GB acilmis) -- zip ve turevi yeniden uretilebilir
+data/raw/usda/

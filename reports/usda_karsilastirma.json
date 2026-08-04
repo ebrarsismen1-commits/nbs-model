@@ -1,0 +1,83 @@
+{
+  "usda_surum": "2025-12-18 branded foods",
+  "off_n": 454172,
+  "off_abd_n": 43631,
+  "eslesen": 4177,
+  "eslesme_orani": 0.009196956219229719,
+  "eslesme_orani_abd": 0.09573468405491509,
+  "besinler": {
+    "proteins_100g": {
+      "n": 4163,
+      "medyan_fark": 0.0,
+      "ortalama_fark": -0.24567406732991234,
+      "tam_uyusan": 0.6608215229401874,
+      "fark_1g_alti": 0.8039875090079269,
+      "korelasyon_kirpik": 0.9915663796650586,
+      "korelasyon_ham": 0.9217920483097448
+    },
+    "fat_100g": {
+      "n": 4172,
+      "medyan_fark": 0.0,
+      "ortalama_fark": -1.1070133562708198,
+      "tam_uyusan": 0.6421380632790029,
+      "fark_1g_alti": 0.7871524448705657,
+      "korelasyon_kirpik": 0.9964749754258206,
+      "korelasyon_ham": 0.46147290101064037
+    },
+    "carbohydrates_100g": {
+      "n": 4171,
+      "medyan_fark": 0.0,
+      "ortalama_fark": -1.9858749330995102,
+      "tam_uyusan": 0.5667705586190362,
+      "fark_1g_alti": 0.67537760728842,
+      "korelasyon_kirpik": 0.9937530645339417,
+      "korelasyon_ham": 0.8396742929973642
+    },
+    "sugars_100g": {
+      "n": 4012,
+      "medyan_fark": 0.0,
+      "ortalama_fark": -0.7825938488204738,
+      "tam_uyusan": 0.6253738783649053,
+      "fark_1g_alti": 0.7480059820538385,
+      "korelasyon_kirpik": 0.9955452371733258,
+      "korelasyon_ham": 0.8417906887022233
+    },
+    "fiber_100g": {
+      "n": 3814,
+      "medyan_fark": 0.0,
+      "ortalama_fark": -0.12825044503051136,
+      "tam_uyusan": 0.48033560566334554,
+      "fark_1g_alti": 0.821185107498689,
+      "korelasyon_kirpik": 0.9794719618134343,
+      "korelasyon_ham": 0.8729665232998051
+    },
+    "saturated-fat_100g": {
+      "n": 3832,
+      "medyan_fark": 0.0,
+      "ortalama_fark": -0.7524562027961778,
+      "tam_uyusan": 0.6701461377870563,
+      "fark_1g_alti": 0.839509394572025,
+      "korelasyon_kirpik": 0.9945101693586629,
+      "korelasyon_ham": 0.25451116516759664
+    },
+    "sodium_100g": {
+      "n": 4097,
+      "medyan_fark": 0.0,
+      "ortalama_fark": -0.04215773709272472,
+      "tam_uyusan": 0.6294849890163534,
+      "fark_1g_alti": 0.9807175982426165,
+      "korelasyon_kirpik": 0.9944684897918359,
+      "korelasyon_ham": 0.6477122487224084
+    },
+    "energy-kcal_100g": {
+      "n": 4170,
+      "medyan_fark": 0.0,
+      "ortalama_fark": 1.3762889504574682,
+      "tam_uyusan": 0.2645083932853717,
+      "fark_1g_alti": 0.5901678657074341,
+      "korelasyon_kirpik": 0.9925493983111063,
+      "korelasyon_ham": 0.14009279782239284
+    }
+  },
+  "sonuc": "Sistematik sapma yok; medyan fark tum besinlerde ~0. Dusuk eslesme cografi (USDA yalnizca ABD, OFF %46 Fransa)."
+}
