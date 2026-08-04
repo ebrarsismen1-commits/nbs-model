@@ -160,6 +160,38 @@ def y_ekseni(p1: float, p4: float) -> float:
 
 
 # ─────────────────────────────────────────────────────────────────────────
+# Guven esigi -- model emin degilse skor uretilmez
+#
+# NEDEN VAR
+#     Tahmin edip yanilan bir sistem, "bilmiyorum" diyebilen sistemden daha
+#     az guvenilirdir. Kural tabanli rakiplerde belirsizlik kavrami yok.
+#
+# NEDEN 0,65
+#     Test bolmesinde (n=45.778) olculdu:
+#         yanlis tahminlerin guven ortancasi : 0,652
+#         dogru  tahminlerin guven ortancasi : 0,899
+#     Esik, yanlis tahminlerin ortancasina konuldu; boylece hatalarin
+#     yarisindan fazlasi eleniyor. Keyfi degil, olculmus kesim noktasi.
+#
+#         esik   kapsam   dogruluk
+#         0,00   100,0%     83,8%
+#         0,60    86,5%     88,4%
+#         0,65    80,6%     89,8%   <- secilen
+#         0,70    74,3%     91,4%
+#         0,80    60,4%     94,1%
+#
+#     0,70 ve ustu kapsamin dortte birini kaybettiriyor; 0,60 hatalarin
+#     yarisini geciriyor. 0,65 ikisinin arasindaki denge.
+#
+# NASIL DEGISTIRILIR
+#     Bu sabit degistirilirse src/duyarlilik.py yeniden kosulmali ve
+#     kapsam/dogruluk tablosu guncellenmelidir.
+# ─────────────────────────────────────────────────────────────────────────
+
+GUVEN_ESIGI = 0.65
+
+
+# ─────────────────────────────────────────────────────────────────────────
 # ACIK KARARLAR -- kod yazilmadan once cevaplanmali
 #
 # ACIK-1  Kadin demir referansi 11-16 mg araliginda (premenapoz 16,

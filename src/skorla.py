@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .config import BIRINCIL, y_ekseni
+from .config import BIRINCIL, GUVEN_ESIGI, y_ekseni
 from .model import olasilik_uret
 from .nbs import x_ekseni_df
 
@@ -53,12 +53,30 @@ def skorla(df: pd.DataFrame, cfg=BIRINCIL, profil: str = "makro") -> pd.DataFram
     out["Y"] = y_ekseni(out["p1"], out["p4"])
     out["NBS"] = cfg.w * out["X"] + (1 - cfg.w) * out["Y"]
 
+    # Guven: modelin en yuksek sinif olasiligi.
+    P = out[["p1", "p2", "p3", "p4"]]
+    out["guven"] = P.max(axis=1)
+    ikinci = P.apply(lambda r: sorted(r)[-2], axis=1)
+
+    # Belirsizlik bandi. Ikinci en olasi sinifa dusen kutle en iyi ve en
+    # kotu yone kaydirilir. X'te belirsizlik YOK -- besin verisinden
+    # hesaplaniyor, model karismiyor.
+    y_alt = y_ekseni(out["p1"], (out["p4"] + ikinci).clip(upper=1.0))
+    y_ust = y_ekseni((out["p1"] + ikinci).clip(upper=1.0), out["p4"])
+    out["NBS_alt"] = cfg.w * out["X"] + (1 - cfg.w) * y_alt
+    out["NBS_ust"] = cfg.w * out["X"] + (1 - cfg.w) * y_ust
+    out["bant"] = out["NBS_ust"] - out["NBS_alt"]
+
     # Mutfak bilesenleri ana olcege girmez (docs/decisions.md adim 2)
     mutfak = out["p2"] >= MUTFAK_ESIGI
+
+    # SKOR BASTIRILMAZ. Model emin degilse durum "aralikli" olur ve
+    # NBS_alt/NBS_ust bandi tasir; sayi yine uretilir.
     out["durum"] = "tamam"
+    out.loc[out["guven"] < GUVEN_ESIGI, "durum"] = "aralikli"
     out.loc[out["X"].isna(), "durum"] = "eksik_veri"
     out.loc[mutfak, "durum"] = "mutfak_bileseni"
-    out.loc[out["durum"] != "tamam", "NBS"] = pd.NA
+    out.loc[out["durum"].isin(["eksik_veri", "mutfak_bileseni"]), "NBS"] = pd.NA
     return out
 
 
@@ -109,6 +127,11 @@ def main() -> None:
     baslik("3. Durum dagilimi")
     for d, n in df["durum"].value_counts().items():
         print(f"  {d:<20}{n:>9,}  (%{n / len(df) * 100:.2f})")
+    skorlu = df["NBS"].notna().sum()
+    print(f"\n  SKOR ALAN (tamam + aralikli): {skorlu:,}  (%{skorlu / len(df) * 100:.1f})")
+    ar = df[df["durum"] == "aralikli"]
+    if len(ar):
+        print(f"  aralikli olanlarda bant ortancasi: {ar['bant'].median():.1f} puan")
 
     baslik("4. Yakinsak gecerlilik -- Nutri-Score ile")
     alt = ok.dropna(subset=["nutriscore_score", "NBS"])
@@ -121,12 +144,14 @@ def main() -> None:
 
     baslik("5. Etiketsiz kume -- modelin actigi alan")
     ets = skorla(pd.read_parquet(ISLENMIS / "etiketsiz.parquet"))
-    ok2 = ets[ets["durum"] == "tamam"]
+    ok2 = ets[ets["NBS"].notna()]
     print(f"  etiketsiz urun     : {len(ets):,}")
-    print(f"  skorlanabilen      : {len(ok2):,}  (%{len(ok2) / len(ets) * 100:.1f})")
+    print(f"  skor alan          : {len(ok2):,}  (%{len(ok2) / len(ets) * 100:.1f})")
+    print(f"    kesin            : {(ets['durum'] == 'tamam').sum():,}")
+    print(f"    aralikli         : {(ets['durum'] == 'aralikli').sum():,}")
     print(f"  mutfak bileseni    : {(ets['durum'] == 'mutfak_bileseni').sum():,}")
     print(f"  NBS ortancasi      : {ok2['NBS'].median():.1f}")
-    print(f"\n  TOPLAM SKORLANAN   : {len(ok) + len(ok2):,} urun")
+    print(f"\n  TOPLAM SKORLANAN   : {df['NBS'].notna().sum() + len(ok2):,} urun")
 
     for ad, veri in (("egitim", df), ("etiketsiz", ets)):
         yol = ISLENMIS / f"{ad}_skorlu.parquet"

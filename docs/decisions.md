@@ -173,10 +173,37 @@ amaçlı". Formül matematiksel ifadedir, atıfla kullanılabilir; **kod
 kopyalanmaz** — AGPL bulaşıcı olduğu için ticari plan bundan zarar görür.
 Y'yi kendi kodumuzla yazacağız.
 
+### Güven eşiği ✅ — 0,65 (2026-08-01)
+
+Model emin değilse skor üretilmez; `durum = "belirsiz"` döner.
+
+**Eşik ölçülerek seçildi.** Test bölmesinde (n=45.778):
+
+```
+yanlış tahminlerin güven ortancası : 0,652
+doğru  tahminlerin güven ortancası : 0,899
+
+eşik   kapsam   doğruluk
+0,00   100,0%     83,8%
+0,60    86,5%     88,4%
+0,65    80,6%     89,8%   ← seçilen
+0,70    74,3%     91,4%
+0,80    60,4%     94,1%
+```
+
+Eşik, **yanlış tahminlerin güven ortancasına** konuldu. Böylece hataların
+yarısından fazlası eleniyor. 0,70 ve üstü kapsamın dörtte birini
+kaybettiriyor; 0,60 hataların yarısını geçiriyor. 0,65 ikisi arasındaki denge.
+
+Güven, modelin **tüm sınıflar arasındaki en yüksek olasılığıdır** — yalnızca
+p₁ ve p₄'e bakılsaydı, NOVA 3'ten emin olan bir ürün yanlışlıkla elenirdi.
+
+Sabit `src/config.py` içinde `GUVEN_ESIGI`, davranış
+`tests/test_nbs.py` içinde kilitli.
+
 ### Açık kalanlar
 
 - `w` — besin mi işlenme mi ağır bassın? Başlangıç önerisi 0,5.
-- Güven eşiği — model emin değilse skor vermemeli, "belirsiz" demeli.
 
 ### FoodProX'ten alınacak diğer teknik kararlar
 

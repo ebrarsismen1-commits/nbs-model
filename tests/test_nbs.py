@@ -130,13 +130,7 @@ def test_mutfak_bileseni_ana_olcekte_skorlanmaz():
 def test_nova_olasiligi_yoksa_skor_yok():
     s = nbs_hesapla(TAM, p1=None, p4=None, cfg=CFG)
     assert not s.gecerli
-    assert s.durum == "belirsiz"
-
-
-def test_guven_esigi_altinda_skor_yok():
-    s = nbs_hesapla(TAM, p1=0.2, p4=0.2, cfg=CFG, guven_esigi=0.6)
-    assert not s.gecerli
-    assert s.durum == "belirsiz"
+    assert s.durum == "eksik_veri"
 
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -162,3 +156,62 @@ def test_referans_secimi_skoru_degistirir():
     tuber = nbs_hesapla(TAM, p1=0.7, p4=0.1, cfg=NBSConfig(cinsiyet="erkek"))
     abd = nbs_hesapla(TAM, p1=0.7, p4=0.1, cfg=NBSConfig(cinsiyet="abd_dv"))
     assert tuber.x != pytest.approx(abd.x)
+
+
+# ─────────────────────────────────────────────────────────────────────────
+# Guven esigi -- "bilmiyorum" diyebilme
+#
+# Esik test bolmesinde olculdu: yanlis tahminlerin guven ortancasi 0,652,
+# dogrularinki 0,899. Esik yanlislarin ortancasina konuldu (0,65), boylece
+# hatalarin yarisindan fazlasi eleniyor. Gerekce src/config.py icinde.
+# ─────────────────────────────────────────────────────────────────────────
+
+
+def test_belirsizken_de_skor_uretilir():
+    """SKOR BASTIRILMAZ.
+
+    Onceki tasarimda model emin olmadiginda hicbir sey donmuyordu ve
+    kullanici "belirsiz" goruyordu. Oysa belirsizlik yalnizca Y'de;
+    X besin verisinden kesin hesaplaniyor. Bilgiyi atmak yerine bant
+    gosteriliyor.
+    """
+    s = nbs_hesapla(TAM, p1=0.30, p4=0.30, cfg=CFG)
+    assert s.gecerli
+    assert s.nbs is not None
+    assert s.durum == "aralikli"
+    assert not s.kesin
+
+
+def test_emin_urunde_durum_tamam():
+    s = nbs_hesapla(TAM, p1=0.90, p4=0.05, cfg=CFG)
+    assert s.gecerli
+    assert s.durum == "tamam"
+    assert s.kesin
+
+
+def test_belirsizlik_bandi_uretiliyor():
+    s = nbs_hesapla(TAM, p1=0.30, p4=0.30, p3=0.35, cfg=CFG)
+    assert s.nbs_alt is not None and s.nbs_ust is not None
+    assert s.nbs_alt <= s.nbs <= s.nbs_ust
+    assert s.bant > 0
+
+
+def test_emin_urunde_bant_dar():
+    """Model eminse bant dar olmali -- genis bant emin olmadiginin isareti."""
+    emin = nbs_hesapla(TAM, p1=0.95, p4=0.02, cfg=CFG)
+    belirsiz = nbs_hesapla(TAM, p1=0.30, p4=0.30, p3=0.35, cfg=CFG)
+    assert emin.bant < belirsiz.bant
+
+
+def test_x_belirsizlikten_etkilenmez():
+    """Belirsizlik yalnizca Y'de. Ayni besin degerleri, farkli NOVA
+    olasiliklari -> ayni X."""
+    a = nbs_hesapla(TAM, p1=0.95, p4=0.02, cfg=CFG)
+    b = nbs_hesapla(TAM, p1=0.30, p4=0.30, cfg=CFG)
+    assert a.x == pytest.approx(b.x)
+
+
+def test_guven_tum_siniflarin_maksimumu():
+    """p1 ve p4 dusuk ama p3 yuksekse model emindir."""
+    s = nbs_hesapla(TAM, p1=0.05, p4=0.10, p3=0.80, cfg=CFG)
+    assert s.durum == "tamam"

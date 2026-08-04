@@ -29,7 +29,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal, Mapping
 
-from .config import SINIRLI, NBSConfig, y_ekseni
+from .config import GUVEN_ESIGI, SINIRLI, NBSConfig, y_ekseni
 
 # ─────────────────────────────────────────────────────────────────────────
 # Besin kumeleri
@@ -60,7 +60,7 @@ SINIRLANAN: tuple[str, ...] = (
 )
 
 Profil = Literal["makro", "tam"]
-Durum = Literal["tamam", "eksik_veri", "mutfak_bileseni", "belirsiz"]
+Durum = Literal["tamam", "aralikli", "eksik_veri", "mutfak_bileseni"]
 
 
 def tesvik_listesi(profil: Profil) -> tuple[str, ...]:
@@ -83,6 +83,9 @@ class NBSSonuc:
     x: float | None = None
     y: float | None = None
     nbs: float | None = None
+    nbs_alt: float | None = None
+    nbs_ust: float | None = None
+    guven: float | None = None
     ham_nrf: float | None = None
     profil: Profil = "makro"
     durum: Durum = "tamam"
@@ -91,6 +94,19 @@ class NBSSonuc:
     @property
     def gecerli(self) -> bool:
         return self.nbs is not None
+
+    @property
+    def bant(self) -> float | None:
+        """Belirsizlik bandinin genisligi (puan)."""
+        if self.nbs_alt is None or self.nbs_ust is None:
+            return None
+        return self.nbs_ust - self.nbs_alt
+
+    @property
+    def kesin(self) -> bool:
+        """Model bu urunde emin mi? Arayuz buna gore tek sayi ya da
+        aralik gosterir."""
+        return self.durum == "tamam"
 
 
 # ─────────────────────────────────────────────────────────────────────────
@@ -215,8 +231,9 @@ def nbs_hesapla(
     cfg: NBSConfig,
     profil: Profil = "makro",
     p2: float | None = None,
+    p3: float | None = None,
     mutfak_esigi: float = 0.5,
-    guven_esigi: float = 0.0,
+    guven_esigi: float = GUVEN_ESIGI,
 ) -> NBSSonuc:
     """Bir urunun NBS skoru.
 
@@ -226,11 +243,18 @@ def nbs_hesapla(
         p1, p4:   Siniflandiricinin NOVA 1 ve NOVA 4 olasiliklari.
         p2:       NOVA 2 olasiligi. `mutfak_esigi`'ni asarsa urun mutfak
                   bileseni sayilir ve ana olcekte skorlanmaz.
-        guven_esigi: max(p1, p4) bunun altindaysa skor uretilmez.
-                  Varsayilan 0.0 -- esik henuz belirlenmedi (ACIK-5).
+        guven_esigi: modelin en yuksek sinif olasiligi bunun altindaysa
+                  skor uretilmez. Varsayilan GUVEN_ESIGI = 0,65
+                  (gerekce config.py icinde).
 
     Returns:
-        NBSSonuc. `gecerli` False ise `durum` nedenini soyler.
+        NBSSonuc. Skor her zaman uretilir (veri varsa); model emin degilse
+        `durum = "aralikli"` olur ve `nbs_alt`/`nbs_ust` bandi tasir.
+
+        SKOR BASTIRILMAZ. Onceki tasarimda model emin olmadiginda hicbir
+        sey donmuyordu; kullanici "belirsiz" goruyordu. Oysa belirsizlik
+        yalnizca Y ekseninde -- X besin verisinden kesin hesaplaniyor.
+        Bilgiyi atmak yerine bandini gosteriyoruz.
     """
     # Mutfak bileseni yonlendirmesi -- ana olcege girmez.
     # Karar: NOVA 2 ayri olcekte skorlanacak (docs/decisions.md adim 2).
@@ -238,22 +262,35 @@ def nbs_hesapla(
         return NBSSonuc(profil=profil, durum="mutfak_bileseni")
 
     if p1 is None or p4 is None:
-        return NBSSonuc(profil=profil, durum="belirsiz")
-
-    if max(p1, p4) < guven_esigi:
-        return NBSSonuc(profil=profil, durum="belirsiz")
+        return NBSSonuc(profil=profil, durum="eksik_veri", eksik=("nova_olasiliklari",))
 
     _, eksik = ham_nrf(besinler, cfg, profil)
     if eksik:
         return NBSSonuc(profil=profil, durum="eksik_veri", eksik=eksik)
 
+    # Guven, modelin en yuksek sinif olasiligi.
+    olasiliklar = [v for v in (p1, p2, p3, p4) if v is not None]
+    guven = max(olasiliklar)
+
     x, ham = x_ekseni(besinler, cfg, profil)
     y = y_ekseni(p1, p4)
+    nbs = cfg.w * x + (1.0 - cfg.w) * y
+
+    # Belirsizlik bandi. Ikinci en olasi sinifa dusen kutle en iyi ve en
+    # kotu yone kaydirilarak Y'nin oynayabilecegi aralik bulunur.
+    # X'te belirsizlik YOK -- besin verisinden hesaplaniyor, model karismiyor.
+    ikinci = sorted(olasiliklar)[-2] if len(olasiliklar) > 1 else 0.0
+    y_alt = y_ekseni(p1, min(p4 + ikinci, 1.0))
+    y_ust = y_ekseni(min(p1 + ikinci, 1.0), p4)
+
     return NBSSonuc(
         x=x,
         y=y,
-        nbs=cfg.w * x + (1.0 - cfg.w) * y,
+        nbs=nbs,
+        nbs_alt=cfg.w * x + (1.0 - cfg.w) * y_alt,
+        nbs_ust=cfg.w * x + (1.0 - cfg.w) * y_ust,
+        guven=guven,
         ham_nrf=ham,
         profil=profil,
-        durum="tamam",
+        durum="tamam" if guven >= guven_esigi else "aralikli",
     )
