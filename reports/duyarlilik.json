@@ -1,0 +1,63 @@
+{
+  "n": 454172,
+  "birincil": "erkek / TR diyeti",
+  "varyant_sayisi": 5,
+  "dagilim": {
+    "erkek / PRI": {
+      "ortanca": 59.40404843501483,
+      "std": 19.41478348451255,
+      "q25": 41.01202279432573,
+      "q75": 66.92188875605288
+    },
+    "erkek / TR diyeti": {
+      "ortanca": 60.21375626607001,
+      "std": 19.537219661326592,
+      "q25": 41.16709411226657,
+      "q75": 67.74422106940511
+    },
+    "kadin / PRI": {
+      "ortanca": 58.84425034020055,
+      "std": 19.358614485421334,
+      "q25": 40.730567503496786,
+      "q75": 66.36130686020476
+    },
+    "kadin / TR diyeti": {
+      "ortanca": 59.68297083060524,
+      "std": 19.44265113266966,
+      "q25": 41.04092534025381,
+      "q75": 67.19840314215251
+    },
+    "ABD DV / PRI": {
+      "ortanca": 58.81146563180844,
+      "std": 19.28997480404783,
+      "q25": 41.48806222241762,
+      "q75": 65.76040146269403
+    }
+  },
+  "korelasyon": {
+    "erkek / PRI": {
+      "x": 0.9981301663550378,
+      "nbs": 0.9995729042116301
+    },
+    "kadin / PRI": {
+      "x": 0.994989111073881,
+      "nbs": 0.9988533148117938
+    },
+    "kadin / TR diyeti": {
+      "x": 0.9994042829378856,
+      "nbs": 0.9998592871799071
+    },
+    "ABD DV / PRI": {
+      "x": 0.9856313058643646,
+      "nbs": 0.9968701266850964
+    }
+  },
+  "monotonluk": {
+    "erkek / PRI": true,
+    "erkek / TR diyeti": true,
+    "kadin / PRI": true,
+    "kadin / TR diyeti": true,
+    "ABD DV / PRI": true
+  },
+  "not": "hesap_tabani henuz uygulanmadi; TARAMA'daki 12 tanimdan 5 tanesi farkli sonuc uretiyor."
+}
