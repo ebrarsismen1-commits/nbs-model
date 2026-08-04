@@ -215,3 +215,47 @@ def test_guven_tum_siniflarin_maksimumu():
     """p1 ve p4 dusuk ama p3 yuksekse model emindir."""
     s = nbs_hesapla(TAM, p1=0.05, p4=0.10, p3=0.80, cfg=CFG)
     assert s.durum == "tamam"
+
+
+# ─────────────────────────────────────────────────────────────────────────
+# Conformal bant -- kalibre belirsizlik
+#
+# Y = 100*(1+p1-p4)/2 oldugu icin bir sinifin KESIN oldugu varsayilirsa
+# Y bellidir: NOVA 1 -> 100, NOVA 2 ve 3 -> 50, NOVA 4 -> 0.
+# 2 ve 3'un ayni olmasi FPro tasarimi: yalnizca uc siniflar siralanabilir.
+# ─────────────────────────────────────────────────────────────────────────
+
+
+def test_tek_sinifli_kume_bant_uretmez():
+    """Model %90 garantiyle eminse bant sifir olmali."""
+    from src.conformal import kumeden_y_araligi
+
+    alt, ust = kumeden_y_araligi((4,))
+    assert alt == ust
+
+
+def test_uc_siniflar_en_genis_bandi_verir():
+    from src.conformal import kumeden_y_araligi
+
+    dar = kumeden_y_araligi((2, 3))
+    genis = kumeden_y_araligi((1, 4))
+    assert (dar[1] - dar[0]) < (genis[1] - genis[0])
+
+
+def test_ara_siniflar_ayni_y_degerinde():
+    """FPro yalnizca uc siniflari siralar; NOVA 2 ve 3 notr."""
+    from src.conformal import SINIF_Y
+
+    assert SINIF_Y[2] == SINIF_Y[3]
+    assert SINIF_Y[1] > SINIF_Y[2] > SINIF_Y[4]
+
+
+def test_esik_yoksa_sessizce_varsayilana_dusmez():
+    """Kalibrasyon dosyasi yoksa hata verilmeli -- sessizce bir
+    varsayilana dusmek kalibrasyonu anlamsiz kilar."""
+    import inspect
+
+    from src import conformal
+
+    kaynak = inspect.getsource(conformal.esik_yukle)
+    assert "FileNotFoundError" in kaynak

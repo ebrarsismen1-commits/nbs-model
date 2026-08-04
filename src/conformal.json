@@ -1,0 +1,78 @@
+{
+  "yontem": "LAC (Sadinle, Lei & Wasserman 2019)",
+  "alpha": 0.1,
+  "esik": 0.6684849904297565,
+  "kalibrasyon_n": 42224,
+  "degerlendirme_n": 45778,
+  "test": {
+    "kapsama": 0.9055441478439425,
+    "ortalama_boyut": 1.1770938005155316,
+    "boyut_dagilimi": {
+      "1": 0.8229061994844685,
+      "2": 0.17709380051553147,
+      "3": 0.0,
+      "4": 0.0
+    }
+  },
+  "sinif_bazli": {
+    "1": {
+      "kapsama": 0.9326315789473684,
+      "boyut": 1.0425563909774436
+    },
+    "2": {
+      "kapsama": 0.9454042847270214,
+      "boyut": 1.0214236351071182
+    },
+    "3": {
+      "kapsama": 0.8444379219254476,
+      "boyut": 1.2317777125525877
+    },
+    "4": {
+      "kapsama": 0.9196285506190823,
+      "boyut": 1.1975236707938821
+    }
+  },
+  "temiz_kalibrasyon_kontrolu": {
+    "kapsama": 0.9000830093057801,
+    "ortalama_boyut": 1.1552274018087292,
+    "boyut_dagilimi": {
+      "1": 0.8447725981912709,
+      "2": 0.15522740180872907,
+      "3": 0.0,
+      "4": 0.0
+    }
+  },
+  "seviyeler": {
+    "0.80": {
+      "esik": 0.4626137438228304,
+      "kapsama": 0.837847874524881,
+      "ortalama_boyut": 1.0,
+      "tek_sinifli": 1.0
+    },
+    "0.85": {
+      "esik": 0.5562006760209728,
+      "kapsama": 0.8581633098868452,
+      "ortalama_boyut": 1.0468784132115863,
+      "tek_sinifli": 0.9531215867884136
+    },
+    "0.90": {
+      "esik": 0.6684849904297565,
+      "kapsama": 0.9055441478439425,
+      "ortalama_boyut": 1.1770938005155316,
+      "tek_sinifli": 0.8229061994844685
+    },
+    "0.95": {
+      "esik": 0.8136244154531099,
+      "kapsama": 0.9528594521385818,
+      "ortalama_boyut": 1.4004543667263751,
+      "tek_sinifli": 0.6137882825811525
+    },
+    "0.99": {
+      "esik": 0.9647155867965853,
+      "kapsama": 0.990213639739613,
+      "ortalama_boyut": 1.8515225654244396,
+      "tek_sinifli": 0.2719646992004893
+    }
+  },
+  "not": "Kapsama garantisi MARJINALDIR: tum urunler uzerinden ortalama olarak saglanir. Sinif bazinda (kosullu) sapma olabilir ve yukarida raporlanmistir."
+}

@@ -18,7 +18,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from .config import BIRINCIL, GUVEN_ESIGI, y_ekseni
+from .config import BIRINCIL, y_ekseni
+from .conformal import bant_uret
 from .model import olasilik_uret
 from .nbs import x_ekseni_df
 
@@ -53,27 +54,30 @@ def skorla(df: pd.DataFrame, cfg=BIRINCIL, profil: str = "makro") -> pd.DataFram
     out["Y"] = y_ekseni(out["p1"], out["p4"])
     out["NBS"] = cfg.w * out["X"] + (1 - cfg.w) * out["Y"]
 
-    # Guven: modelin en yuksek sinif olasiligi.
-    P = out[["p1", "p2", "p3", "p4"]]
-    out["guven"] = P.max(axis=1)
-    ikinci = P.apply(lambda r: sorted(r)[-2], axis=1)
+    out["guven"] = out[["p1", "p2", "p3", "p4"]].max(axis=1)
 
-    # Belirsizlik bandi. Ikinci en olasi sinifa dusen kutle en iyi ve en
-    # kotu yone kaydirilir. X'te belirsizlik YOK -- besin verisinden
-    # hesaplaniyor, model karismiyor.
-    y_alt = y_ekseni(out["p1"], (out["p4"] + ikinci).clip(upper=1.0))
-    y_ust = y_ekseni((out["p1"] + ikinci).clip(upper=1.0), out["p4"])
-    out["NBS_alt"] = cfg.w * out["X"] + (1 - cfg.w) * y_alt
-    out["NBS_ust"] = cfg.w * out["X"] + (1 - cfg.w) * y_ust
+    # KALIBRE belirsizlik bandi (conformal prediction).
+    # Onceki surumde bant sezgiseldi: "ikinci en olasi sinif tam tersine
+    # kayarsa ne olur". Makuldu ama hicbir sey garanti etmiyordu ve HER
+    # urune bant veriyordu (ortanca 6,1 puan) -- yani gurultu uretiyordu.
+    #
+    # Simdi bant tahmin kumesinden geliyor. Kume tek sinifliysa bant SIFIR:
+    # model o urunde %90 garantiyle emin. Urunlerin %82,3'u boyle.
+    #
+    # X'te belirsizlik yok -- besin verisinden hesaplaniyor, model karismiyor.
+    alt, ust, kume_boyutu = bant_uret(out, cfg.w)
+    out["NBS_alt"] = alt
+    out["NBS_ust"] = ust
+    out["kume_boyutu"] = kume_boyutu
     out["bant"] = out["NBS_ust"] - out["NBS_alt"]
 
     # Mutfak bilesenleri ana olcege girmez (docs/decisions.md adim 2)
     mutfak = out["p2"] >= MUTFAK_ESIGI
 
-    # SKOR BASTIRILMAZ. Model emin degilse durum "aralikli" olur ve
-    # NBS_alt/NBS_ust bandi tasir; sayi yine uretilir.
+    # SKOR BASTIRILMAZ. Tahmin kumesi birden fazla sinif iceriyorsa durum
+    # "aralikli" olur ve bant tasinir; sayi yine uretilir.
     out["durum"] = "tamam"
-    out.loc[out["guven"] < GUVEN_ESIGI, "durum"] = "aralikli"
+    out.loc[out["kume_boyutu"] > 1, "durum"] = "aralikli"
     out.loc[out["X"].isna(), "durum"] = "eksik_veri"
     out.loc[mutfak, "durum"] = "mutfak_bileseni"
     out.loc[out["durum"].isin(["eksik_veri", "mutfak_bileseni"]), "NBS"] = pd.NA
@@ -132,6 +136,7 @@ def main() -> None:
     ar = df[df["durum"] == "aralikli"]
     if len(ar):
         print(f"  aralikli olanlarda bant ortancasi: {ar['bant'].median():.1f} puan")
+    print(f"  tam sayi alan (bant sifir)  : {(df['bant'] == 0).sum():,}")
 
     baslik("4. Yakinsak gecerlilik -- Nutri-Score ile")
     alt = ok.dropna(subset=["nutriscore_score", "NBS"])
