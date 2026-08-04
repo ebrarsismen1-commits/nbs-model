@@ -1,4 +1,4 @@
-"""Ucunu birlestirir: model -> Y, formul -> X, ikisi -> NBS.
+"""Ucunu birlestiriyor: model -> Y, formul -> X, ikisi -> NBS.
 
     besinler --> [NOVA siniflandirici] --> p1..p4 --> Y
         |                                             |
@@ -6,7 +6,7 @@
                                                       v
                                             NBS = w*X + (1-w)*Y
 
-Model yalnizca NOVA tahmin ediyor. NBS hesaplaniyor, tahmin edilmiyor.
+Model sadece NOVA tahmin ediyor. NBS hesaplaniyor, tahmin edilmiyor.
 
 Kullanim:
     .venv/Scripts/python.exe -m src.skorla

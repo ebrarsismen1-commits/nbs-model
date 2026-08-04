@@ -1,42 +1,28 @@
-"""Conformal prediction -- kalibre edilmis belirsizlik.
+"""Conformal prediction. Belirsizlige garanti veriyor.
 
-FARK NE
-    src/skorla.py icindeki bant SEZGISEL: "ikinci en olasi sinifa dusen
-    kutle tam tersine kayarsa ne olur" mantigiyla hesaplaniyor. Makul ama
-    hicbir sey garanti etmiyor.
+Onceki bant sezgiseldi: "ikinci olasi sinif ters yone kaysa ne olur" diye
+hesapliyordum. Makuldu ama hicbir sey garanti etmiyordu ve her urune bant
+veriyordu -- emin oldugu urunlerde bile.
 
-    Conformal prediction bunun GARANTILI hali:
+Bunun verdigi garanti su:
+    urunun gercek NOVA sinifi, verdigim kumenin icinde. En az %90 ihtimalle.
 
-        "Bu urunun gercek NOVA sinifi, verdigim kumenin icindedir --
-         en az %90 olasilikla."
+Dagilimdan bagimsiz ve sonlu ornekte gecerli. Tek varsayim kalibrasyon ile
+test verisinin degistirilebilir olmasi.
 
-    Garanti dagilimdan bagimsiz (distribution-free) ve sonlu ornekte
-    gecerli. Tek varsayim: kalibrasyon ve test verisi degistirilebilir
-    (exchangeable) olmali.
+Yontem LAC (Sadinle, Lei & Wasserman 2019):
+  1. Kalibrasyonda her ornek icin s = 1 - p(gercek sinif)
+     Model dogru sinifa dusuk olasilik verdiyse skor yuksek cikiyor.
+  2. Esik = ceil((n+1)(1-alpha))/n yuzdeligi
+     +1 duzeltmesi sonlu ornek garantisi icin gerekli, atlamayin.
+  3. Yeni urun icin kume = { sinif : p(sinif) >= 1 - esik }
 
-YONTEM -- LAC (Least Ambiguous set-valued Classifier)
-    1. Kalibrasyon kumesinde her ornek icin uygunsuzluk skoru:
-           s_i = 1 - p_model(gercek sinif)
-       Model dogru sinifa dusuk olasilik verdiyse skor yuksek olur.
+Kume tek elemanliysa model emin, iki-uc elemanliysa degil. Bos cikarsa en
+olasi sinifi donduruyorum.
 
-    2. Istenen kapsama 1-alpha icin esik:
-           q = ceil((n+1)(1-alpha)) / n  yuzdeligi
-       (+1 duzeltmesi sonlu ornek garantisi icin gerekli)
-
-    3. Yeni urun icin tahmin kumesi:
-           { sinif : p(sinif) >= 1 - q }
-
-    Kume tek elemanliysa model emin; iki-uc elemanliysa belirsizlik var;
-    bos kalabilir (o zaman en olasi sinif dondurulur).
-
-NBS'YE BAGLANMASI
-    Tahmin kumesi NOVA siniflarinin araligini verir. Y ekseni p1 ve p4'ten
-    hesaplandigi icin, kume {3,4} ise Y'nin alabilecegi aralik bellidir.
-    Boylece NBS bandi sezgisel degil KALIBRE olur.
-
-KAYNAK
-    Vovk, Gammerman & Shafer (2005), Algorithmic Learning in a Random World.
-    Sadinle, Lei & Wasserman (2019), Least ambiguous set-valued classifiers.
+NBS'ye baglanmasi: kume NOVA siniflarinin araligini veriyor, Y de p1/p4'ten
+hesaplandigi icin kume {3,4} ise Y'nin araligi belli. Bant boylece kalibre
+oluyor.
 
 Kullanim:
     .venv/Scripts/python.exe -m src.conformal
@@ -90,23 +76,19 @@ def tahmin_kumeleri(P: np.ndarray, esik: float) -> list[tuple[int, ...]]:
     return kumeler
 
 
-# ─────────────────────────────────────────────────────────────────────────
-# Tahmin kumesinden NBS bandina
+# Kumeden NBS bandina gecis.
 #
-# Y = 100 x (1 + p1 - p4) / 2 oldugu icin, bir sinifin KESIN oldugu
-# varsayilirsa Y'nin alacagi deger bellidir:
+# Y = 100*(1+p1-p4)/2 oldugu icin bir sinif kesin olsaydi Y belli olurdu:
+#   NOVA 1 -> p1=1, p4=0 -> Y = 100
+#   NOVA 2 -> p1=0, p4=0 -> Y =  50
+#   NOVA 3 -> p1=0, p4=0 -> Y =  50
+#   NOVA 4 -> p1=0, p4=1 -> Y =   0
 #
-#     NOVA 1 -> p1=1, p4=0 -> Y = 100
-#     NOVA 2 -> p1=0, p4=0 -> Y =  50
-#     NOVA 3 -> p1=0, p4=0 -> Y =  50
-#     NOVA 4 -> p1=0, p4=1 -> Y =   0
+# 2 ile 3'un ayni cikmasi tuhaf gorunuyor ama FPro'nun tasarimi boyle,
+# ara siniflar notr sayiliyor.
 #
-# 2 ve 3'un ayni degeri almasi FPro'nun tasarimi: yalnizca uc siniflar
-# siralanabilir sayiliyor, ara siniflar notr.
-#
-# Tahmin kumesi S ise, gercek sinif %90 olasilikla S icindedir; dolayisiyla
-# gercek Y de min/max araligindadir. Bu, sezgisel bandin KALIBRE halidir.
-# ─────────────────────────────────────────────────────────────────────────
+# Kume S ise gercek sinif %90 ihtimalle S'in icinde, dolayisiyla gercek Y de
+# min/max araliginda. Sezgisel bandin kalibre hali bu.
 
 SINIF_Y = {1: 100.0, 2: 50.0, 3: 50.0, 4: 0.0}
 

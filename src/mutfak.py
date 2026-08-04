@@ -1,38 +1,31 @@
-"""Mutfak Bileseni Skoru (MBS) -- NOVA 2 urunleri icin ayri olcek.
+"""Mutfak bilesenleri icin ayri olcek (MBS).
 
-NEDEN AYRI OLCEK
-    Ana olcek 100 gram uzerinden hesaplaniyor. Zeytinyagi 100 gram
-    tuketilmiyor, kasikla kullaniliyor; ana olcekte X ortancasi 34,5
-    cikiyor ve "zeytinyagi kotu" gibi savunulamaz bir sonuc doguyor.
-    PAHO bu bilesenleri modelinden tamamen disliyor; biz disliamak yerine
-    KENDI ICINDE karsilastiriyoruz: zeytinyagi palm yagiyla, tereyagi
-    margarinle.
+Ana olcek 100 gram uzerinden. Ama zeytinyagi 100 gram tuketilmiyor, kasikla
+kullaniliyor. Ana olcekte X ortancasi 34,5 cikiyordu -- yani "zeytinyagi
+kotu" demis oluyorduk. Savunulamaz.
 
-TASARIM ILKESI -- OLMAYAN AYRIMI UYDURMA
-    Dort alt tipin yalnizca birinde bilimsel dayanagi olan bir kalite
-    ekseni var. Digerlerine ince skor vermek uydurma olurdu.
+PAHO bu bilesenleri modelden tamamen disliyor. Ben dislamak yerine kendi
+icinde karsilastiriyorum: zeytinyagi palm yagiyla, tereyagi margarinle.
 
-    yag    : doymus yag orani. Olculdu, mukemmel ayrisiyor:
-             kanola 0,074 · ayicicek 0,110 · zeytinyagi 0,145
-             palm 0,493 · tereyag 0,688 · hindistan cevizi 0,920
-             Dayanak: WHO doymus yagin sinirlanmasini, doymamislarla
-             degistirilmesini oneriyor. TUBER: "mumkun oldugunca az".
+Dort alt tipe baktim, sadece birinde gercek bir kalite ekseni var:
 
-    seker  : ayirt edici eksen YOK. Olculdu: lif ortancasi 0,00 g,
-             urunlerin yalnizca %9'unda 1 g'dan fazla lif var.
-             WHO serbest sekerleri esdeger sayiyor -- bal da, sofra
-             sekeri de, misir surubu da. Duz skor veriliyor ve nedeni
-             kullaniciya soyleniyor.
+  yag    doymus yag orani. Olctugumde cok guzel ayrisiyor:
+         kanola 0,074 · ayicicek 0,110 · zeytinyagi 0,145
+         palm 0,493 · tereyag 0,688 · hindistan cevizi 0,920
+         WHO doymus yagin sinirlanmasini oneriyor, TUBER "mumkun oldugunca
+         az" diyor.
 
-    tuz    : sodyum iceriginden baska eksen yok; iyot verisi OFF'ta
-             neredeyse bos. Duz skor.
+  seker  ayirt edici bir sey yok. Lif ortancasi 0,00 g, urunlerin sadece
+         %9'unda 1 g'dan fazla lif var. WHO zaten serbest sekerleri esdeger
+         sayiyor -- bal da sofra sekeri de. Duz skor veriyorum ve nedenini
+         yaziyorum, uydurma ayrim yapmaktan iyi.
 
-    diger  : sirke, nisasta, tapyoka. Besinsel ayrim yok, enerji dusuk.
-             Notr skor.
+  tuz    sodyumdan baska eksen yok, iyot verisi OFF'ta bos. Duz skor.
 
-MBS ILE NBS KARISTIRILMAZ
-    Farkli olcekler. Bir mutfak bileseninin MBS'si 80 ise "kendi turunun
-    iyi orneği" demek, "bu gida saglikli" demek degil.
+  diger  sirke, nisasta, tapyoka. Besinsel ayrim yok. Notr.
+
+MBS ile NBS ayni olcek degil. Zeytinyaginin MBS'si 85 ise "kendi turunun iyi
+ornegi" demek, "bu gida saglikli" demek degil. Arayuzde bunu ayirmak lazim.
 """
 
 from __future__ import annotations

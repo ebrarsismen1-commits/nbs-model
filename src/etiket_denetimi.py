@@ -1,26 +1,21 @@
-"""OFF'un NOVA etiketlerinde tutarsizlik olcumu.
+"""OFF'un NOVA etiketlerinde ne kadar tutarsizlik var, onu olcuyorum.
 
-SORU
-    Model ile etiket ayristiginda hangisi hakli?
+Model ile etiket ayristiginda hangisi hakli? Bunu modele soramam, kendi
+kendini hakli cikarir. O yuzden NOVA'nin kendi tanimindan cikan kurallara
+soruyorum (Monteiro ve ark. 2019).
 
-YONTEM -- BAGIMSIZ HAKEM
-    Modelin kendi kendini hakli cikarmasini engellemek icin, ayrisma
-    noktalari MODELE SORULMUYOR. NOVA'nin kendi TANIMINDAN cikan
-    kurallara soruluyor (Monteiro ve ark., 2019).
+Kurallar iki kaynaktan besleniyor, ikisi de model girdisi degil:
+  additives_n : ozellik olarak yasakli (NOVA 4 tanimini sizdirir), tam da
+                bu yuzden bagimsiz hakem olarak kullanilabiliyor
+  bilesim     : saf yag / saf seker / saf tuz tanim geregi NOVA 2
 
-    Kurallar iki kaynaktan besleniyor, ikisi de model girdisi DEGIL:
-      - additives_n : ozellik olarak yasakli (NOVA 4 tanimini sizdirir),
-                      tam da bu yuzden bagimsiz hakem olarak kullanilabilir
-      - bilesim     : saf yag / saf seker / saf tuz tanim geregi NOVA 2
+Kural sadece TANIMSAL CELISKI oldugunda ates ediyor. "Bence bu urun NOVA 3
+olmali" gibi yorum yok; "NOVA 1'in tanimi katki maddesi icermez ama bu urunde
+5 tane var" gibi celiskiler var.
 
-    Kural yalnizca TANIMSAL CELISKI oldugunda ates ediyor. "Bence bu
-    urun NOVA 3 olmali" gibi yorum yok; "NOVA 1'in tanimi katki maddesi
-    icermez, bu urunde 5 katki maddesi var" gibi celiskiler var.
-
-NE KANITLAR, NE KANITLAMAZ
-    Kural ates ederse: etiket kendi tanimiyla celisiyor. Bu guclu kanit.
-    Kural ates etmezse: etiket dogru DEMEK DEGIL -- sadece bu kurallarla
-    yakalanamiyor. Yani olculen oran bir ALT SINIRDIR.
+Onemli: kural ates ederse etiket kendi tanimiyla celisiyor demektir, bu guclu
+kanit. Ama ates etmezse etiket dogru DEMEK DEGIL -- sadece bu kurallarla
+yakalanamiyor. Yani olculen oran bir ALT SINIR.
 
 Kullanim:
     .venv/Scripts/python.exe -m src.etiket_denetimi

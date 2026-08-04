@@ -1,18 +1,14 @@
-"""Diyetisyen denetim formu -- yuksek guvenli model-etiket celiskileri.
+"""Diyetisyene gonderilecek NOVA denetim formunu uretiyor.
 
-NEDEN KORLEME
-    Diyetisyene OFF etiketi de model tahmini de GOSTERILMIYOR. Gosterilseydi
-    cipa etkisi (anchoring) devreye girer, degerlendirme bagimsiz olmaktan
-    cikardi. Uzman yalnizca urun bilgisine bakip kendi NOVA'sini atiyor;
-    karsilastirma sonradan yapiliyor.
+Korlemeli: uzmana ne OFF etiketini ne model tahminini gosteriyorum. Gostersem
+cipa etkisi devreye girer, degerlendirme bagimsiz olmaktan cikar. Uzman
+sadece urun bilgisine bakip kendi NOVA'sini atiyor, karsilastirmayi sonra
+ben yapiyorum. Cevap anahtari ayri dosyada, forma girmiyor.
 
-    Cevap anahtari ayri dosyada tutuluyor ve gonderilen dosyaya girmiyor.
-
-NEDEN BU 2.221 URUN
-    Modelin >= %90 guvenle tahmin ettigi ve OFF etiketiyle celistigi kayitlar.
-    Dusuk guvenli ayrismalarin cogu NOVA 3/4 sinirindaki gercek belirsizlik;
-    orada "kim hakli" sorusunun cevabi yok. Yuksek guvenli celiskilerde ise
-    taraflardan biri acikca yaniliyor -- olculebilir olan bunlar.
+Neden bu 2.221 urun: modelin >= %90 guvenle tahmin ettigi ve OFF etiketiyle
+celistigi kayitlar. Dusuk guvenli ayrismalarin cogu NOVA 3/4 sinirindaki
+gercek belirsizlik, orada "kim hakli" sorusunun cevabi yok. Yuksek guvenli
+celiskilerde ise taraflardan biri acikca yaniliyor.
 
 Kullanim:
     .venv/Scripts/python.exe -m src.denetim_formu

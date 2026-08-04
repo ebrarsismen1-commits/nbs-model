@@ -1,14 +1,13 @@
-"""Open Food Facts dump'ini calisilabilir bir Parquet'e indirger.
+"""OFF dump'ini calisilabilir bir parquet'e indiriyorum.
 
-OFF'un 'csv' dosyasi aslinda TAB ile ayrilmis, 211 kolonlu ve ~4,5M satir.
-Tamamini RAM'e almak yerine DuckDB ile disk uzerinden streaming okuyup
-yalnizca projenin ihtiyaci olan kolonlari tipli biçimde yaziyoruz.
+Dosyanin adi .csv ama aslinda TAB ile ayrilmis, 211 kolonlu, 4,5M satir.
+Tamamini RAM'e almaya calisirsan makine oluyor. DuckDB ile diskten streaming
+okuyup sadece isime yarayan kolonlari yaziyorum.
 
-Neden all_varchar + TRY_CAST:
-    DuckDB'nin otomatik tip cikarimi bu dosyada sessizce satir dusuruyor
-    (bir kolonda tek bir bozuk deger tum kolonu patlatiyor). Once hepsini
-    metin okuyup TRY_CAST ile ceviriyoruz: bozuk deger NULL olur, satir
-    kaybolmaz. Kac degerin bu yuzden NULL oldugu profile.py'da olculur.
+Hepsini once VARCHAR okuyup sonra TRY_CAST ile ceviriyorum. Sebep: DuckDB'nin
+otomatik tip cikarimi bu dosyada sessizce satir dusuruyor -- bir kolonda tek
+bir bozuk deger butun kolonu patlatiyor. TRY_CAST'te bozuk deger NULL oluyor,
+satir kaybolmuyor.
 
 Kullanim:
     .venv/Scripts/python.exe src/prepare.py

@@ -1,25 +1,18 @@
 """USDA FoodData Central ile capraz dogrulama.
 
-NEDEN
-    Su ana kadar her sey tek kaynaktan geliyor: Open Food Facts. O kaynagin
-    sistematik bir sapmasi varsa model onu ogrenmis demektir ve bunu
-    bilmemiz gerekir. USDA ikinci bir goz.
+Su ana kadar her sey tek kaynaktan geliyordu. OFF'un sistematik bir sapmasi
+varsa model onu ogrenmis demektir ve bunu bilmem lazim.
 
-    Iki kaynagin dogasi farkli:
-      OFF   topluluk katkisi -- gonulluler etiketten okuyup giriyor
-      USDA  uretici beyani   -- markanin resmi bildirimi
+Iki kaynagin dogasi farkli:
+  OFF   topluluk katkisi, gonulluler etiketten okuyup giriyor
+  USDA  uretici beyani, markanin resmi bildirimi
 
-    Ayni urunun iki kaynakta farkli degeri varsa, bu fark sistematik mi
-    yoksa rastgele mi? Sistematikse hangi yonde?
-
-ESLESTIRME
-    Barkod uzerinden. OFF'ta `code`, USDA'da `gtin_upc`. Ikisi de GTIN ama
-    bicim farki var: bastaki sifirlar, 12 haneli UPC-A ile 13 haneli EAN-13
-    ayrimi. Normalize edilmeden eslestirme cok dusuk cikar.
-
-BIRIM DONUSUMU
-    USDA mineralleri ve vitaminleri MG/UG cinsinden veriyor, OFF gram.
-    Cevrilmezse karsilastirma anlamsiz olur.
+Eslestirmeyi barkod uzerinden yapiyorum. Iki tuzak var:
+  - OFF'ta code, USDA'da gtin_upc. Ikisi de GTIN ama 12 haneli UPC-A ile
+    13 haneli EAN-13 ayni urunu gosterebiliyor, aradaki fark bastaki sifir.
+    Normalize etmeden eslestirme cok dusuk cikiyor.
+  - USDA mineralleri MG, A vitaminini UG veriyor; OFF hepsini gram tutuyor.
+    Cevirmezsen sodyum bin kat farkli gorunuyor.
 
 Kullanim:
     .venv/Scripts/python.exe -m src.usda

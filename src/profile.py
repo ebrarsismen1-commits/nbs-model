@@ -1,10 +1,10 @@
-"""Veri setinin ilk profili -- bildirideki iddialari veriyle karsilastirir.
+"""Veri profili. Bildirideki iddialari veriyle karsilastirmak icin yazdim.
 
 Uc soru:
   1. "1,26 milyon" hangi filtrenin sonucu?
   2. Cogunluk sinifini tahmin eden aptal bir model kac tutturur?
-     (bildiri %67,3 genel dogruluk bildiriyor -- baz cizginin ustunde mi?)
-  3. Mikro besin iddiasi kac urunle desteklenebilir?
+     (bildiri %67,3 diyor -- baz cizginin ustunde mi?)
+  3. Mikro besin iddiasi kac urunle desteklenebiliyor?
 
 Kullanim:
     .venv/Scripts/python.exe src/profile.py

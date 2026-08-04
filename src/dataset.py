@@ -1,20 +1,17 @@
 """Modellenebilir kumeyi hazirlar ve bolmeleri dondurur.
 
-    products.parquet  (4.535.553)
+    products.parquet (4.535.553)
         -> biyolojik gecerlilik + NOVA etiketi + makro tamlik
         -> turetilmis oranlar
         -> marka bazli train/val/test
-        -> data/processed/
 
-NEDEN MARKA BAZLI BOLME
-    Ayni markanin urunleri birbirinin neredeyse kopyasi ("Ulker Cikolatali
-    Gofret 36g" ve "... 40g"). Rastgele bolmede biri egitime, otekisi teste
-    duser; model ezberler, test skoru sisirilir. Grup bazli bolme bunu
-    engeller. Bu fikir onceki calismadan (makegroupsplit.py) tasinmistir.
+Neden marka bazli boluyorum: ayni markanin urunleri birbirinin neredeyse
+kopyasi ("Ulker Cikolatali Gofret 36g" ve "... 40g"). Rastgele bolmede biri
+egitime otekisi teste duser, model ezberler, test skoru sisirilir.
 
-    Duzeltme: onceki surumde markasiz urunlerin hepsi "UNKNOWN_GROUP"
-    adli tek gruba dusuyordu -- yuz binlerce urun tek bolmeye gidiyordu.
-    Burada markasiz her urun kendi grubudur (barkoduyla).
+Bu fikri eski koddan aldim (makegroupsplit.py). Tek duzeltmem: orada
+markasiz urunlerin hepsi "UNKNOWN_GROUP" adli tek gruba dusuyordu, yani yuz
+binlerce urun tek bolmeye gidiyordu. Burada markasiz her urun kendi grubu.
 
 Kullanim:
     .venv/Scripts/python.exe -m src.dataset

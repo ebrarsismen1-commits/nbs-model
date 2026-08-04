@@ -1,6 +1,5 @@
-"""X ekseninin gercek urunlerdeki davranisi.
+"""X ekseni gercek urunlerde nasil davraniyor, ona bakiyorum.
 
-Uc soru:
   1. Taninan urunler makul yerlere dusuyor mu?
   2. X, NOVA gruplari boyunca nasil davraniyor?
   3. Referans secimi (TUBER vs ABD DV) skorlari ne kadar kaydiriyor?

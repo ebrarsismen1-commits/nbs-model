@@ -1,16 +1,15 @@
 """Veri sozlesmesi.
 
-Bu testler bir sinif hatayi kapatiyor: FORMULE GIREN AMA FILTREDE
-OLMAYAN BESIN.
+Bir sinif hatayi kapatiyor: FORMULE GIREN AMA FILTREDE OLMAYAN BESIN.
 
-Yasanmis hali: biyolojik gecerlilik filtresi protein, yag, karbonhidrat,
-seker, lif, tuz ve doymus yagi kontrol ediyordu ama SODYUMU atliyordu.
-Sodyum X formulunun sinirlanan besinlerinden biri. Sonuc: 58 urunde
-sodyum gram yerine miligram girilmis degerler (6180 g/100g) modele girdi
-ve salt/sodium korelasyonu 0,168 gorundu -- gercek deger 0,987.
+Yasanmis hali -- biyolojik gecerlilik filtresi protein, yag, karbonhidrat,
+seker, lif, tuz ve doymus yagi kontrol ediyordu ama sodyumu atlamistim.
+Sodyum X formulunun sinirlanan besinlerinden biri. Sonuc: 58 urunde sodyum
+gram yerine miligram girilmis degerler (6180 g/100g) modele girdi ve
+salt/sodium korelasyonu 0,168 gorundu. Gercek deger 0,987.
 
-Asagidaki test formuldeki her besinin filtrede oldugunu dogruluyor.
-Formule yeni besin eklenip filtre guncellenmezse kiriliyor.
+Asagidaki test formuldeki her besinin filtrede oldugunu dogruluyor. Formule
+yeni besin ekleyip filtreyi guncellemezsem kiriliyor.
 """
 
 from __future__ import annotations

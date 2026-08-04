@@ -1,8 +1,8 @@
-"""NBS formulunun davranis kilidi.
+"""Formulun davranisini kilitleyen testler.
 
-En onemli test `test_bos_urun_skor_almaz`. Onceki uygulamada eksik degerler
-sessizce 0.5'e (medyan) ceviriliyordu ve hicbir besin verisi olmayan bir urun
-NBS = 50 aliyordu. "Orta kalite" gorunumlu, ama arkasinda hicbir bilgi yok.
+En onemlisi test_bos_urun_skor_almaz. Eski nbs_calculator.py'de eksik degerler
+sessizce 0.5 sayiliyordu ve hicbir besin verisi olmayan urun NBS 50 aliyordu.
+"Orta kalite" gibi gorunen bir sayi, arkasinda sifir bilgi. Bir daha olmasin.
 """
 
 from __future__ import annotations
@@ -168,14 +168,15 @@ def test_referans_secimi_skoru_degistirir():
 
 
 def test_belirsizken_de_skor_uretilir():
-    """SKOR BASTIRILMAZ.
+    """Skor bastirilmiyor.
 
-    Onceki tasarimda model emin olmadiginda hicbir sey donmuyordu ve
-    kullanici "belirsiz" goruyordu. Oysa belirsizlik yalnizca Y'de;
-    X besin verisinden kesin hesaplaniyor. Bilgiyi atmak yerine bant
-    gosteriliyor.
+    Eski tasarimda model emin degilse hicbir sey donmuyordu, kullanici
+    "belirsiz" goruyordu. Oysa belirsizlik sadece Y'de; X besin verisinden
+    kesin hesaplaniyor. Ikisini birden atmak yerine bant gosteriyoruz.
+
+    Iki sinif da conformal esigini gecerse kume iki elemanli olur.
     """
-    s = nbs_hesapla(TAM, p1=0.30, p4=0.30, cfg=CFG)
+    s = nbs_hesapla(TAM, p1=0.10, p3=0.45, p4=0.45, cfg=CFG)
     assert s.gecerli
     assert s.nbs is not None
     assert s.durum == "aralikli"
@@ -190,17 +191,18 @@ def test_emin_urunde_durum_tamam():
 
 
 def test_belirsizlik_bandi_uretiliyor():
-    s = nbs_hesapla(TAM, p1=0.30, p4=0.30, p3=0.35, cfg=CFG)
+    s = nbs_hesapla(TAM, p1=0.10, p3=0.45, p4=0.45, cfg=CFG)
     assert s.nbs_alt is not None and s.nbs_ust is not None
     assert s.nbs_alt <= s.nbs <= s.nbs_ust
     assert s.bant > 0
 
 
-def test_emin_urunde_bant_dar():
-    """Model eminse bant dar olmali -- genis bant emin olmadiginin isareti."""
+def test_emin_urunde_bant_sifir():
+    """Kume tek sinifliysa bant sifir. Genis bant emin olmadigin isareti."""
     emin = nbs_hesapla(TAM, p1=0.95, p4=0.02, cfg=CFG)
-    belirsiz = nbs_hesapla(TAM, p1=0.30, p4=0.30, p3=0.35, cfg=CFG)
-    assert emin.bant < belirsiz.bant
+    belirsiz = nbs_hesapla(TAM, p1=0.10, p3=0.45, p4=0.45, cfg=CFG)
+    assert emin.bant == 0.0
+    assert belirsiz.bant > 0.0
 
 
 def test_x_belirsizlikten_etkilenmez():
@@ -211,10 +213,11 @@ def test_x_belirsizlikten_etkilenmez():
     assert a.x == pytest.approx(b.x)
 
 
-def test_guven_tum_siniflarin_maksimumu():
-    """p1 ve p4 dusuk ama p3 yuksekse model emindir."""
+def test_p3_yuksekse_tek_sinif():
+    """p1 ve p4 dusuk ama p3 yuksekse kume tek elemanli -- model emin."""
     s = nbs_hesapla(TAM, p1=0.05, p4=0.10, p3=0.80, cfg=CFG)
     assert s.durum == "tamam"
+    assert s.bant == 0.0
 
 
 # ─────────────────────────────────────────────────────────────────────────

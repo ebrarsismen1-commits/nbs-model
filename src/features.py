@@ -1,20 +1,19 @@
-"""Ozellik kayit defteri -- neyin modele girebilecegi buradan belli.
+"""Ozellik kayit defteri. Modele ne girebilir, ne giremez burada yazili.
 
-HEDEF DEGISTI, SIZINTI DA YER DEGISTIRDI
-    Onceki kurulumda hedef NBS'ydi ve NBS besin degerlerinden hesaplaniyordu;
-    bu yuzden besinler (ve onlarin oranlari) hedefi cebirsel olarak yeniden
-    kuruyordu. Simdi hedef NOVA -- insan tarafindan atanmis, formulden
-    turetilmemis bir etiket. Besin degerleri artik guvenli girdi.
+Hedef NBS'den NOVA'ya gecince sizinti riski de yer degistirdi.
 
-    Ama yeni bir risk var: NOVA'nin TANIMINI kodlayan alanlar.
-    NOVA 4'un tanimi katki maddesi iceriyor. `additives_n` bu yuzden
-    ozellik olarak kullanilamaz -- hedefin tanimini modele sizdirir.
-    Bagimsiz dogrulama sinyali olarak saklanir (etiketsiz uruende model
-    NOVA 4 dediyse ve katki maddesi varsa, teyit elde edilmis olur).
+Eskiden hedef NBS'ydi ve NBS besin degerlerinden hesaplaniyordu -- yani
+besinler hedefi cebirsel olarak yeniden kuruyordu. Simdi hedef NOVA, insan
+tarafindan atanmis bir etiket, formulden turetilmiyor. Besin degerleri artik
+guvenli girdi.
 
-KAYIT DEFTERI ZORUNLU
-    Yeni bir ozellik eklemek = buraya satir eklemek. Kayitli olmayan
-    ozellik model girdisine giremez; tests/test_leakage.py bunu kontrol eder.
+Yeni risk: NOVA'nin tanimini iceren alanlar. NOVA 4'un tanimi zaten katki
+maddesi iceriyor, o yuzden additives_n ozellik olarak kullanilamaz.
+Dogrulama sinyali olarak sakli tutuyorum -- etiketsiz uruende model NOVA 4
+dediyse ve katki maddesi varsa bagimsiz teyit oluyor.
+
+Yeni ozellik eklemek = buraya satir eklemek. Kayitli olmayan kolon model
+matrisine giremiyor, test_leakage.py kontrol ediyor.
 """
 
 from __future__ import annotations

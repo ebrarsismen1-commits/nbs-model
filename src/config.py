@@ -1,22 +1,19 @@
-"""Referans degerler ve formul sabitleri -- tek kaynak.
+"""Butun sabitler burada. Her sayinin yaninda nereden geldigi yazili.
 
-Buradaki her sayinin yaninda kaynagi yazar. Kaynaksiz sayi bu dosyaya girmez;
-girerse formul savunulamaz hale gelir.
+Kaynaksiz sayi bu dosyaya girmesin -- hakem "bu 0,35 nereden geldi" diye
+sordugunda cevabimiz olsun.
 
-TASARIM NOTU
-    "Ikisini de hesapla" kararlari (cinsiyet seti, protein referansi, hesap
-    tabani) burada PARAMETRE olarak duruyor -- ayri kod yollari olarak degil.
-    Formul tek, konfigurasyon coklu. Duyarlilik analizi bir config taramasi,
-    paralel gelistirme degil.
+"Ikisini de hesapla" dedigim kararlar (cinsiyet, protein referansi, hesap
+tabani) burada parametre olarak duruyor, ayri kod yolu olarak degil. Formul
+tek, konfigurasyon coklu. Duyarlilik analizi de bu yuzden sadece bir config
+taramasi.
 
-KAYNAKLAR
-    TUBER  T.C. Saglik Bakanligi (2022). Turkiye Beslenme Rehberi 2022.
-           Ek 1.2.1 (protein), Ek 1.4.1 (posa/lif), Ek 1.5.1 (vitaminler),
-           Ek 1.5.2 (mineraller). 19-50 yas yetiskin degerleri.
-    DV     ABD Daily Value -- NRF9.3'un orijinalinde kullanilan referans.
-           Karsilastirma icin tutuluyor.
-    NRF    Fulgoni, Keast & Drewnowski (2009), J Nutr 139(8):1549-54.
-    FPRO   Menichetti ve ark. (2023), Nat Commun 14:2312.
+TUBER  Saglik Bakanligi (2022), Turkiye Beslenme Rehberi
+       Ek 1.2.1 protein, 1.4.1 posa, 1.5.1 vitaminler, 1.5.2 mineraller
+       19-50 yas yetiskin
+DV     ABD Daily Value, NRF9.3'un orijinali. Karsilastirma icin tutuyorum.
+NRF    Fulgoni, Keast & Drewnowski (2009), J Nutr 139(8):1549-54
+FPro   Menichetti ve ark. (2023), Nat Commun 14:2312
 """
 
 from __future__ import annotations
@@ -107,16 +104,13 @@ HesapTabani = Literal["100g", "hibrit"]
 
 @dataclass(frozen=True)
 class NBSConfig:
-    """Bir NBS varyantinin tam tanimi.
-
-    Duyarlilik analizi = bu nesnenin farkli ornekleriyle ayni kodu kosmak.
-    """
+    """Bir NBS varyantinin tanimi. Duyarlilik analizi bunun farkli
+    ornekleriyle ayni kodu kosmaktan ibaret."""
 
     cinsiyet: Cinsiyet = "erkek"
     protein_temeli: ProteinTemeli = "turkiye_diyeti"
-    hesap_tabani: HesapTabani = "100g"
-    w: float = 0.5           # NBS = w*X + (1-w)*Y
-    telafi_sinirli: bool = False   # karar: tam telafi (Y zaten ceza veriyor)
+    hesap_tabani: HesapTabani = "100g"   # hibrit henuz yazilmadi, X'i etkilemiyor
+    w: float = 0.5                       # NBS = w*X + (1-w)*Y
 
     def referanslar(self) -> dict[str, float]:
         base = {
@@ -126,9 +120,6 @@ class NBSConfig:
         }[self.cinsiyet]
         temel = "pri" if self.cinsiyet == "abd_dv" else self.protein_temeli
         return {**base, "proteins_100g": PROTEIN_REF[(self.cinsiyet, temel)]}
-
-    def ad(self) -> str:
-        return f"{self.cinsiyet}-{self.protein_temeli}-{self.hesap_tabani}"
 
 
 # Birincil hat: PLAN.md kapsam notuna gore
@@ -143,15 +134,14 @@ TARAMA = [
 ]
 
 
-# ─────────────────────────────────────────────────────────────────────────
-# Y ekseni -- FPro (Menichetti ve ark. 2023, Denklem 1)
+# Y ekseni. FPro'nun tersi (Menichetti 2023, Denklem 1):
+#   FPro = (1 - p1 + p4) / 2     0 = ham, 1 = ultra islenmis
+#   Y    = 100 * (1 - FPro)      yuksek = az islenmis
 #
-#     FPro = (1 - p1 + p4) / 2          0 = ham, 1 = ultra islenmis
-#     Y    = 100 * (1 - FPro)           yuksek = az islenmis
-#
-# Yalnizca uc siniflar kullaniliyor; NOVA 2 ve 3 olasiliklari skora
-# girmiyor. Gerekce: yalnizca bu ikisi artan islenmeye gore net siralanabilir.
-# ─────────────────────────────────────────────────────────────────────────
+# Sadece p1 ve p4 kullaniliyor, NOVA 2 ve 3 skora girmiyor. Makalenin
+# gerekcesi: yalnizca bu iki uc sinif islenme derecesine gore net
+# siralanabiliyor. Ben de olctugumde ayni seyi gordum -- NOVA 2'yi katinca
+# monotonluk kiriliyordu.
 
 
 def y_ekseni(p1: float, p4: float) -> float:
@@ -159,54 +149,34 @@ def y_ekseni(p1: float, p4: float) -> float:
     return 100.0 * (1.0 + p1 - p4) / 2.0
 
 
-# ─────────────────────────────────────────────────────────────────────────
-# Guven esigi -- model emin degilse skor uretilmez
+# Guven esigi. Model emin degilse tek sayi yerine aralik veriyoruz.
 #
-# NEDEN VAR
-#     Tahmin edip yanilan bir sistem, "bilmiyorum" diyebilen sistemden daha
-#     az guvenilirdir. Kural tabanli rakiplerde belirsizlik kavrami yok.
+# 0,65'i test bolmesinde olcerek sectim: yanlis tahminlerin guven ortancasi
+# 0,652, dogrularinki 0,899. Esigi yanlislarin ortancasina koydum, boylece
+# hatalarin yarisindan fazlasi "emin degil" diye isaretleniyor.
 #
-# NEDEN 0,65
-#     Test bolmesinde (n=45.778) olculdu:
-#         yanlis tahminlerin guven ortancasi : 0,652
-#         dogru  tahminlerin guven ortancasi : 0,899
-#     Esik, yanlis tahminlerin ortancasina konuldu; boylece hatalarin
-#     yarisindan fazlasi eleniyor. Keyfi degil, olculmus kesim noktasi.
+#   esik   kapsam   dogruluk
+#   0,00   100,0%     83,8%
+#   0,65    80,6%     89,8%   <- bu
+#   0,80    60,4%     94,1%
 #
-#         esik   kapsam   dogruluk
-#         0,00   100,0%     83,8%
-#         0,60    86,5%     88,4%
-#         0,65    80,6%     89,8%   <- secilen
-#         0,70    74,3%     91,4%
-#         0,80    60,4%     94,1%
-#
-#     0,70 ve ustu kapsamin dortte birini kaybettiriyor; 0,60 hatalarin
-#     yarisini geciriyor. 0,65 ikisinin arasindaki denge.
-#
-# NASIL DEGISTIRILIR
-#     Bu sabit degistirilirse src/duyarlilik.py yeniden kosulmali ve
-#     kapsam/dogruluk tablosu guncellenmelidir.
-# ─────────────────────────────────────────────────────────────────────────
+# 0,70 ustu kapsamin dortte birini goturuyordu, 0,60 hatalarin yarisini
+# geciriyordu. Not: conformal geldikten sonra bu esik sadece yedek olarak
+# duruyor, asil karar tahmin kumesinin buyuklugune bakiyor.
 
 GUVEN_ESIGI = 0.65
 
 
-# ─────────────────────────────────────────────────────────────────────────
-# ACIK KARARLAR -- kod yazilmadan once cevaplanmali
+# Cozulmemis seyler -- diyetisyenle konusulacak:
 #
-# ACIK-1  Kadin demir referansi 11-16 mg araliginda (premenapoz 16,
-#         postmenapoz 11). Su an orta nokta 13.5 kullaniliyor. Dogru mu?
+# 1. Kadin demiri 11-16 mg arasi (premenapoz 16, postmenapoz 11). Su an orta
+#    noktayi (13.5) aliyorum ama dogru mu emin degilim.
 #
-# ACIK-2  Cinko referansi fitat alimina bagli (erkek 9.4-16.3 mg).
-#         TUBER Turkiye icin "yuksek-orta emilim potansiyeli" diyor.
-#         Orta nokta yerine belirli bir fitat seviyesi secilmeli mi?
+# 2. Cinko fitat alimina bagli, erkekte 9.4-16.3 mg. TUBER Turkiye icin
+#    "yuksek-orta emilim potansiyeli" diyor. Orta nokta yerine belirli bir
+#    fitat seviyesi secmek daha dogru olabilir.
 #
-# ACIK-3  Seker: TUBER sayisal ust sinir vermiyor. NRF9.3'un 50 g'i
-#         EKLENMIS seker icin; OFF'ta yalnizca TOPLAM seker var.
-#         Bu sapma raporda beyan edilmeli.
-#
-# ACIK-4  Yonlendirme kurali: etiketsiz urun ana olcege mi mutfak
-#         olcegine mi gidecek? (bkz. docs/decisions.md adim 2)
-#
-# ACIK-5  Guven esigi: model emin degilse skor verilmemeli. Esik nasil?
+# 3. Seker icin TUBER sayisal sinir vermiyor. NRF'in 50 g'i EKLENMIS seker
+#    icin tanimli, OFF'ta ise sadece TOPLAM seker var. Bu sapmayi raporda
+#    yazmam lazim.
 # ─────────────────────────────────────────────────────────────────────────

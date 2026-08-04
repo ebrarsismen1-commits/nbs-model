@@ -1,41 +1,26 @@
-"""Gurultulu etiketle ogrenme -- confident learning.
+"""Confident learning ile etiket denetimi.
 
-SORUN
-    OFF'un NOVA etiketleri topluluk katkisi ve hatali olabiliyor. Bugun
-    tanimsal celiski denetimiyle bunu gosterdik:
+Tanimsal celiski denetimi (etiket_denetimi.py) sadece acik kural ihlallerini
+yakaliyordu, %0,90. Etiket hatalarinin cogu oyle bariz degil.
 
-        Pure Cane Sugar      etiket NOVA 3   (saf seker NOVA 2 olmali)
-        Pure Vegetable Oil   etiket NOVA 3   (sade yag NOVA 2 olmali)
-        All Natural Sea Salt etiket NOVA 3
+Buradaki fikir: model bir urune yuksek olasilikla baska sinif diyorsa etiket
+supheli olabilir. Ama duz esik ise yaramiyor cunku model bazi siniflarda
+digerlerinden daha ozguvenli. O yuzden sinif basina esik hesapliyorum:
 
-    Ama o denetim yalnizca ACIK celiskileri yakaliyordu (%0,90). Etiket
-    hatalarinin cogu tanimsal celiski uretmiyor.
+    t_j = j etiketli urunlerde modelin j'ye verdigi ortalama olasilik
 
-YONTEM -- Confident Learning (Northcutt, Jiang & Chuang, 2021)
-    Fikir: model bir urune "%95 NOVA 2" diyorsa ve etiket "NOVA 3" ise,
-    etiket muhtemelen yanlistir. Ama bu tek basina yeterli degil --
-    modelin her sinifta ne kadar ozguven gosterdigi farkli.
+Bir urun (etiket i), j != i olan bir sinif icin p_j >= t_j ise ve j esigi
+gecenlerin en yuksegiyse supheli sayiliyor.
 
-    Bu yuzden sinif basina esik hesaplaniyor:
+Onemli: bunun icin ORNEKLEM DISI olasilik lazim. Modelin egitim verisindeki
+olasiliklari iyimser, o urunleri ezberlemis olabilir. O yuzden marka bazli
+GroupKFold ile capraz dogrulama yapiyorum -- her urunun olasiligi onu (ve
+ayni markadan hicbir urunu) gormemis bir modelden geliyor.
 
-        t_j = o sinif etiketli urunlerde modelin o sinifa verdigi
-              ortalama olasilik
+Marka bazli olmasi sart. Rastgele katlasaydim ayni markanin benzer urunleri
+farkli katlara duserdi ve olasiliklar yine iyimser cikardi.
 
-    Bir urun (etiket i) su durumda supheli sayiliyor:
-        j != i olan bir sinif icin p_j >= t_j  VE  j esigi gecenlerin en
-        yuksegi
-
-    Boylece "model kendi standartlarina gore emin" tanimi sinif bazinda
-    kalibre olur.
-
-KRITIK -- ORNEKLEM DISI OLASILIK ZORUNLU
-    Modelin egitim verisindeki olasiliklari iyimserdir (ezberlemis
-    olabilir). Confident learning ORNEKLEM DISI olasilik ister.
-    Bu yuzden marka bazli GroupKFold ile capraz dogrulama yapiliyor:
-    her urunun olasiligi, onu hic gormemis bir modelden geliyor.
-
-    Marka bazli olmasi sart -- rastgele katlama ayni markanin benzer
-    urunlerini boler ve olasiliklari yine iyimser cikar.
+Northcutt, Jiang & Chuang (2021).
 
 Kullanim:
     .venv/Scripts/python.exe -m src.etiket_gurultusu
@@ -55,7 +40,7 @@ from sklearn.model_selection import GroupKFold
 
 from .dataset import grup_anahtari
 from .features import model_matrisi
-from .model import BAZ_CIZGI, TOHUM, sinif_raporu
+from .model import BAZ_CIZGI, TOHUM
 
 ROOT = Path(__file__).resolve().parent.parent
 ISLENMIS = ROOT / "data" / "processed"

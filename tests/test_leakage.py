@@ -1,20 +1,18 @@
-"""SIZINTI KAPISI.
+"""Sizinti kapisi.
 
-Bu testler bir uslup tercihi degil; ikisi de yasanmis bir hatadan geliyor.
+Ikisi de yasanmis hatadan geliyor.
 
-OLAY 1 -- R2 = 0.999
-    Onceki kurulumda hedef (NBS) besin oranlarindan hesaplaniyor, sonra
-    model AYNI oranlardan o hedefi tahmin ediyordu. Model formulu ezberledi.
-    Duzeltme "oran ozelliklerine gecmek" sanildi ama oranlar formulun
-    kendisiydi -- sizinti giderilmedi, yer degistirdi.
+R2 = 0.999: eski kurulumda hedef (NBS) besin oranlarindan hesaplaniyor, sonra
+model AYNI oranlardan o hedefi tahmin ediyordu. Model formulu ezberledi.
+Duzeltme "oran ozelliklerine gecmek" sanildi ama oranlar formulun kendisiydi --
+sizinti gitmedi, yer degistirdi.
 
-OLAY 2 -- hedefin tanimini sizdirmak
-    Hedef artik NOVA. NOVA 4'un TANIMI katki maddesi iceriyor.
-    `additives_n` modele verilirse model besin profilini degil,
-    etiketleme kuralini ogrenir.
+Ikincisi: hedef artik NOVA ve NOVA 4'un TANIMI katki maddesi iceriyor.
+additives_n modele verilirse model besin profilini degil etiketleme kuralini
+ogrenir.
 
-Yeni bir ozellik eklendiginde bu testler kirilirsa: ozellik kayit
-defterine (src/features.py) rolu ile birlikte eklenmemis demektir.
+Yeni ozellik eklerken bu testler kirilirsa, ozelligi kayit defterine rolu ile
+birlikte eklememissiniz demektir.
 """
 
 from __future__ import annotations

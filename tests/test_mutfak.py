@@ -1,14 +1,14 @@
-"""Mutfak Bileseni Skoru davranis kilidi.
+"""MBS davranis kilidi.
 
-En onemli testler `test_yag_siralamasi` ve `test_seker_ayrim_yapmaz`.
+En onemli ikisi test_yag_siralamasi ve test_seker_ayrim_yapmaz.
 
-Birincisi: yaglarin siralamasi beslenme kilavuzlariyla uyumlu olmali.
-Formul degistirilir de zeytinyagi tereyagindan dusuk cikarsa test kirilir.
+Birincisi: yaglarin siralamasi beslenme kilavuzlariyla uyumlu kalmali. Biri
+formulu degistirir de zeytinyagi tereyagindan dusuk cikarsa test kirilsin.
 
-Ikincisi: sekerlerde AYRIM YAPMAMAK kasitli bir karar. WHO serbest
-sekerleri esdeger sayiyor ve veri de bunu destekliyor (lif ortancasi
-0,00 g; urunlerin %9'unda 1 g'dan fazla lif var). Biri "bala biraz
-bonus verelim" diye formulu degistirirse bu test hatirlatir.
+Ikincisi: sekerlerde AYRIM YAPMAMAK bilincli bir karar. WHO serbest sekerleri
+esdeger sayiyor ve veri de destekliyor (lif ortancasi 0,00 g, urunlerin
+%9'unda 1 g'dan fazla lif var). Biri "bala biraz bonus verelim" diye formulu
+degistirmeye kalkarsa bu test hatirlatsin.
 """
 
 from __future__ import annotations

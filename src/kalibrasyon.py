@@ -1,23 +1,19 @@
-"""X ekseninin olcek sinirlarini hesaplar ve DONDURUR.
+"""X'in olcek sinirlarini hesaplayip donduruyor.
 
-SORUN
-    Ham NRF'in teorik araligi (makro profilde -3..+2) gercek gidalarda
-    kullanilmiyor. Olculen dagilim:
+Sorun suydu: ham NRF'in teorik araligi makro profilde -3..+2 ama gercek
+gidalar bunu kullanmiyor. Olctugumde:
 
-        %1  -1,829    %50  -0,244    %99  +0,803
+    %1  -1,829    %50  -0,244    %99  +0,803
 
-    Yani veri teorik araligin ucte birini kullaniyor ve merkezi kaymis.
-    Teorik aralikla dogrusal esleme yapilinca butun urunler 55-60 bandina
-    sikisiyor -- skor ayirt etmiyor.
+Yani teorik araligin yarisi bile kullanilmiyor ve merkez kaymis. Teorik
+aralikla dogrusal esleme yapinca butun urunler 55-60 bandina sikisiyordu,
+skor ayirt etmiyordu.
 
-COZUM VE NEDEN DONDURUYORUZ
-    Sinirlar veriden olculur (p1, p99) ama BIR KEZ olculup sabitlenir.
-    Her kosuda yeniden hesaplansaydi ayni urun farkli dump'ta farkli skor
-    alirdi; skor veri tabanina bagimli, zaman icinde kayan bir sey olurdu.
+Cozum: sinirlari veriden olcup (p1, p99) SABITLEMEK. Her kosuda yeniden
+hesaplasaydim ayni urun farkli dump'ta farkli skor alirdi.
 
-    Sabitler `kalibrasyon.json`'da, hangi dump'tan ciktigi MANIFEST.md'de.
-    Yeni dump geldiginde bu script yeniden kosulur ve DEGISIM RAPORLANIR --
-    sessizce guncellenmez.
+Yeni dump gelince bu script tekrar kosuluyor ve degisimi raporluyor --
+sessizce guncellenmiyor.
 
 Kullanim:
     .venv/Scripts/python.exe -m src.kalibrasyon

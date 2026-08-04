@@ -1,22 +1,19 @@
-"""Duyarlilik analizi -- referans secimi sonuclari ne kadar degistiriyor?
+"""Referans secimi sonuclari ne kadar degistiriyor?
 
-NEDEN VAR
-    "Ikisini de hesapla" kararlarinin karsiligi. Cinsiyet seti ve protein
-    temeli secimi keyfi degil ama tek dogrusu da yok; secimin skorlari ne
-    kadar kaydirdigini olcmek zorundayiz. Olcmezsek "TUBER kullandik"
-    demenin ne anlama geldigi belirsiz kalir.
+"Ikisini de hesapla" dedigim kararlarin karsiligi bu. Cinsiyet seti ve
+protein temeli secimi keyfi degil ama tek dogrusu da yok; secimin skorlari
+ne kadar kaydirdigini olcmem lazim. Olcmezsem "TUBER kullandik" demenin ne
+anlama geldigi belirsiz kalir.
 
-NE OLCULUYOR
-    1. Skor dagilimi   -- her varyantta ortanca ve ceyrekler
-    2. Siralama etkisi -- varyantlar arasi Spearman korelasyonu
-    3. Yapi gecerliligi -- her varyantta X, NOVA gruplari boyunca
-                           monotonik dusuyor mu
-    4. En cok kayan urunler -- fark nerede yogunlasiyor
+Baktiklarim:
+  1. Skor dagilimi -- her varyantta ortanca ve ceyrekler
+  2. Siralama etkisi -- varyantlar arasi Spearman
+  3. Yapi gecerliligi -- her varyantta X NOVA boyunca monotonik mi
+  4. Fark nerede yogunlasiyor
 
-ONEMLI AYRIM
-    Y ekseni varyanttan BAGIMSIZ (modelden geliyor). Degisen yalnizca X.
-    Bu yuzden hem X hem NBS uzerinden raporlaniyor: X'teki fark gercek
-    etkidir, NBS'teki fark w ile seyrelmis halidir.
+Y varyanttan bagimsiz (modelden geliyor), degisen sadece X. O yuzden hem X
+hem NBS uzerinden raporluyorum: X'teki fark gercek etki, NBS'teki fark
+w ile seyrelmis hali.
 
 Kullanim:
     .venv/Scripts/python.exe -m src.duyarlilik

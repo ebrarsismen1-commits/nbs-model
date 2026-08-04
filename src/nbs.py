@@ -1,27 +1,21 @@
-"""NBS formulu -- OGRENILMEZ, HESAPLANIR.
+"""NBS hesabı. Burada öğrenme yok, sadece formül var.
 
-    NBS = w * X + (1 - w) * Y
+    NBS = w*X + (1-w)*Y
 
-    X  besin yogunlugu   NRF9.3 yapisi + TUBER referans degerleri
-    Y  islenme kalitesi  FPro (Menichetti ve ark. 2023, Denklem 1)
+X = besin yoğunluğu, NRF9.3 yapısı + TÜBER referansları
+Y = işlenme, FPro formülü (p1 ve p4'ten geliyor)
 
-Bu dosyadaki hicbir sayi modele tahmin ettirilmez. Model yalnizca NOVA
-siniflandirmasi yapar; onun urettigi p1 ve p4 buraya girdi olarak gelir.
+Model sadece NOVA tahmin ediyor, olasılıkları buraya girdi olarak geliyor.
+NBS'yi tahmin ettirmiyorum -- eski kodda öyleydi ve model formülü ezberliyordu.
 
-TASARIM KURALI -- SESSIZ VARSAYIM YASAK
-    Fonksiyonlar cıplak sayi dondurmez, `NBSSonuc` dondurur. Veri eksikse
-    skor uretilmez; `durum` alani nedenini tasir.
+Eksik veri varsa skor üretmiyorum, NBSSonuc dönüyor ve durum alanında neden
+yazıyor. Eski nbs_calculator.py'de eksik değer sessizce 0.5 sayılıyordu,
+hiçbir besin verisi olmayan ürün NBS 50 alıyordu. Onu tekrarlamayalım.
 
-    Gerekce: onceki uygulamada eksik degerler sessizce 0.5'e (medyan)
-    ceviriliyordu. Hicbir besin verisi olmayan bir urun bu yuzden
-    NBS = 50 aliyordu -- "orta kalite" gibi gorunen bir sayi, aslinda
-    hicbir bilgi yokken. Skorlama sisteminde bu kabul edilemez.
-
-KAYNAKLAR
-    NRF9.3   Fulgoni, Keast & Drewnowski (2009), J Nutr 139(8):1549-54.
-    FPro     Menichetti ve ark. (2023), Nat Commun 14:2312, Denklem 1.
-    TUBER    T.C. Saglik Bakanligi (2022), Turkiye Beslenme Rehberi.
-    Manual   Drewnowski & Fulgoni (2021), Adv Nutr -- 10 adimli prosedur.
+Kaynaklar:
+  NRF9.3  Fulgoni, Keast & Drewnowski (2009), J Nutr 139(8):1549-54
+  FPro    Menichetti ve ark. (2023), Nat Commun 14:2312, Denklem 1
+  TÜBER   Sağlık Bakanlığı (2022), Türkiye Beslenme Rehberi
 """
 
 from __future__ import annotations
@@ -31,11 +25,7 @@ from typing import Literal, Mapping
 
 from .config import GUVEN_ESIGI, SINIRLI, NBSConfig, y_ekseni
 
-# ─────────────────────────────────────────────────────────────────────────
-# Besin kumeleri
-# ─────────────────────────────────────────────────────────────────────────
-
-# NRF9.3'un dokuz tesvik edilen besini
+# NRF9.3'ün teşvik ettiği 9 besin
 TESVIK_TAM: tuple[str, ...] = (
     "proteins_100g",
     "fiber_100g",
@@ -48,11 +38,11 @@ TESVIK_TAM: tuple[str, ...] = (
     "potassium_100g",
 )
 
-# Yalnizca makro -- mikro besinler %50-60 dolu oldugu icin tam profil
-# urunlerin yarisini disarida birakiyor. Iki profil ayri raporlanir.
+# Mikrolar %50-60 dolu, tam profil ürünlerin yarısını dışarıda bırakıyor.
+# O yüzden sadece makroyla çalışan bir profil de tutuyorum.
 TESVIK_MAKRO: tuple[str, ...] = ("proteins_100g", "fiber_100g")
 
-# NRF9.3'un uc sinirlanan besini
+# Sınırlanan 3 besin
 SINIRLANAN: tuple[str, ...] = (
     "saturated-fat_100g",
     "sugars_100g",
@@ -67,17 +57,13 @@ def tesvik_listesi(profil: Profil) -> tuple[str, ...]:
     return TESVIK_TAM if profil == "tam" else TESVIK_MAKRO
 
 
-# ─────────────────────────────────────────────────────────────────────────
-# Sonuc tipi -- ciplak sayi asla dondurulmez
-# ─────────────────────────────────────────────────────────────────────────
-
-
 @dataclass(frozen=True)
 class NBSSonuc:
-    """Bir urunun skoru ve o skorun ne kadar guvenilir oldugu.
+    """Skor + o skora ne kadar güvenilir olduğu.
 
-    `nbs is None` ise skor uretilmemistir; `durum` nedenini soyler.
-    Cagiran taraf bu alani kontrol etmek zorundadir.
+    nbs None ise skor üretilmemiş, durum alanı nedeni söylüyor.
+    Çağıran taraf kontrol etmek zorunda -- çıplak sayı dönmüyorum ki
+    kontrol etmeyi unutmak mümkün olmasın.
     """
 
     x: float | None = None
@@ -97,21 +83,18 @@ class NBSSonuc:
 
     @property
     def bant(self) -> float | None:
-        """Belirsizlik bandinin genisligi (puan)."""
+        """Belirsizlik bandının genişliği, puan cinsinden."""
         if self.nbs_alt is None or self.nbs_ust is None:
             return None
         return self.nbs_ust - self.nbs_alt
 
     @property
     def kesin(self) -> bool:
-        """Model bu urunde emin mi? Arayuz buna gore tek sayi ya da
-        aralik gosterir."""
+        """Model emin mi? Arayüz buna bakıp tek sayı ya da aralık gösterir."""
         return self.durum == "tamam"
 
 
-# ─────────────────────────────────────────────────────────────────────────
-# X ekseni -- besin yogunlugu
-# ─────────────────────────────────────────────────────────────────────────
+# ── X ekseni ─────────────────────────────────────────────────────────
 
 
 def ham_nrf(
@@ -119,14 +102,13 @@ def ham_nrf(
     cfg: NBSConfig,
     profil: Profil = "makro",
 ) -> tuple[float, tuple[str, ...]]:
-    """NRF ham skoru ve eksik besinlerin listesi.
+    """NRF ham skoru + eksik besinlerin listesi.
 
-    Her besin referans degerine bolunur ve %100'de kirpilir (NRF9.3
-    kurali: bir besinden gunluk ihtiyacin fazlasini almak ek puan
-    getirmez). Tesvik edilenler toplanir, sinirlananlar cikarilir.
+    Her besini referans değerine bölüp %100'de kırpıyorum. NRF kuralı:
+    günlük ihtiyacın fazlasını almak ekstra puan getirmiyor.
 
-    Eksik besin YOK SAYILMAZ -- listesi geri dondurulur, karari cagiran
-    verir.
+    Eksik besini yok saymıyorum, listesini döndürüyorum. Ne yapılacağına
+    çağıran karar versin.
     """
     ref = cfg.referanslar()
     tesvik = tesvik_listesi(profil)
@@ -139,7 +121,7 @@ def ham_nrf(
             return 0.0
         rd = ref.get(ad) or SINIRLI.get(ad)
         if not rd:
-            raise KeyError(f"{ad} icin referans deger tanimli degil")
+            raise KeyError(f"{ad} için referans değer tanımlı değil")
         return min(deger / rd, 1.0)
 
     arti = sum(katki(a) for a in tesvik)
@@ -148,12 +130,13 @@ def ham_nrf(
 
 
 def olcek_sinirlari(cfg: NBSConfig, profil: Profil) -> tuple[float, float]:
-    """Dondurulmus kalibrasyon sinirlari (src/kalibrasyon.json).
+    """Ölçek sınırları kalibrasyon.json'dan geliyor, dondurulmuş.
 
-    Teorik aralik kullanilmiyor. Olculen dagilim teorik araligin ucte
-    birini kullaniyordu ve butun urunler 55-60 bandina sikisiyordu.
-    Sinirlar veriden bir kez olculup sabitlendi; her kosuda yeniden
-    hesaplanmiyor, aksi halde ayni urun farkli dump'ta farkli skor alirdi.
+    Teorik aralığı kullanmıyorum. Ölçtüğümde veri teorik aralığın yarısını
+    bile kullanmıyordu, bütün ürünler 55-60 bandına sıkışıyordu.
+
+    Sınırlar bir kez ölçülüp sabitlendi. Her koşuda yeniden hesaplasaydım
+    aynı ürün farklı dump'ta farklı skor alırdı.
     """
     from .kalibrasyon import yukle
 
@@ -162,15 +145,14 @@ def olcek_sinirlari(cfg: NBSConfig, profil: Profil) -> tuple[float, float]:
     sinirlar = yukle()
     if anahtar not in sinirlar:
         raise KeyError(
-            f"'{anahtar}' icin kalibrasyon yok. "
-            "Once: python -m src.kalibrasyon"
+            f"'{anahtar}' için kalibrasyon yok. Önce: python -m src.kalibrasyon"
         )
     s = sinirlar[anahtar]
     return float(s["alt"]), float(s["ust"])
 
 
 def olcekle(ham: float, alt: float, ust: float) -> float:
-    """Ham NRF -> 0-100. Sinir disi kirpilir."""
+    """Ham NRF -> 0-100. Sınır dışı kırpılıyor."""
     x = 100.0 * (ham - alt) / (ust - alt)
     return max(0.0, min(100.0, x))
 
@@ -180,26 +162,20 @@ def x_ekseni(
     cfg: NBSConfig,
     profil: Profil = "makro",
 ) -> tuple[float, float]:
-    """Ham NRF'i 0-100 olcegine tasir. (x, ham) doner."""
+    """(x, ham) döner."""
     ham, _ = ham_nrf(besinler, cfg, profil)
     alt, ust = olcek_sinirlari(cfg, profil)
     return olcekle(ham, alt, ust), ham
 
 
-# ─────────────────────────────────────────────────────────────────────────
-# Birlestirme
-# ─────────────────────────────────────────────────────────────────────────
-
-
 def x_ekseni_df(df, cfg: NBSConfig, profil: Profil = "makro"):
-    """X'in vektorel hali -- 454K satirda satir satir dongu kabul edilemez.
+    """X'in vektörel hali. 454K satırda tek tek dönmek olmaz.
 
-    Skaler `x_ekseni` ile ayni sonucu vermek ZORUNDA; tests/test_nbs.py
-    ikisini karsilastirir. Formul iki yerde yasiyor gorunuyor ama tek
-    tanim var: burada da referans degerler cfg'den geliyor, kirpma
-    kurali ayni.
+    Skaler x_ekseni ile aynı sonucu vermek zorunda, test ikisini
+    karşılaştırıyor. Formül iki yerde duruyor gibi görünüyor ama referans
+    değerler ikisinde de cfg'den geliyor, kırpma kuralı aynı.
 
-    Eksik besin iceren satirlar NaN doner -- sessizce doldurulmaz.
+    Eksik besin varsa NaN dönüyor, doldurmuyorum.
     """
     import numpy as np
 
@@ -209,7 +185,7 @@ def x_ekseni_df(df, cfg: NBSConfig, profil: Profil = "makro"):
     def kat(ad: str):
         rd = ref.get(ad) or SINIRLI.get(ad)
         if not rd:
-            raise KeyError(f"{ad} icin referans deger tanimli degil")
+            raise KeyError(f"{ad} için referans değer tanımlı değil")
         return (df[ad] / rd).clip(upper=1.0)
 
     arti = sum(kat(a) for a in tesvik)
@@ -224,6 +200,9 @@ def x_ekseni_df(df, cfg: NBSConfig, profil: Profil = "makro"):
     return x.mask(eksik_maske, np.nan), ham.mask(eksik_maske, np.nan)
 
 
+# ── Birleştirme ──────────────────────────────────────────────────────
+
+
 def nbs_hesapla(
     besinler: Mapping[str, float | None],
     p1: float | None,
@@ -235,62 +214,63 @@ def nbs_hesapla(
     mutfak_esigi: float = 0.5,
     guven_esigi: float = GUVEN_ESIGI,
 ) -> NBSSonuc:
-    """Bir urunun NBS skoru.
+    """Tek ürün için NBS.
 
-    Args:
-        besinler: 100 g basina besin degerleri, GRAM cinsinden.
-                  Eksik olanlar None olmali -- 0 ile karistirilmamali.
-        p1, p4:   Siniflandiricinin NOVA 1 ve NOVA 4 olasiliklari.
-        p2:       NOVA 2 olasiligi. `mutfak_esigi`'ni asarsa urun mutfak
-                  bileseni sayilir ve ana olcekte skorlanmaz.
-        guven_esigi: modelin en yuksek sinif olasiligi bunun altindaysa
-                  skor uretilmez. Varsayilan GUVEN_ESIGI = 0,65
-                  (gerekce config.py icinde).
+    besinler 100 g başına, gram cinsinden. Eksik olanlar None olmalı,
+    0 ile karıştırılmasın -- lifi 0 g olan ürünle lif verisi olmayan ürün
+    aynı şey değil.
 
-    Returns:
-        NBSSonuc. Skor her zaman uretilir (veri varsa); model emin degilse
-        `durum = "aralikli"` olur ve `nbs_alt`/`nbs_ust` bandi tasir.
+    p1..p4 sınıflandırıcıdan geliyor. p2 mutfak eşiğini aşarsa ürün mutfak
+    bileşeni sayılıyor ve ana ölçekte skorlanmıyor (bkz. decisions.md).
 
-        SKOR BASTIRILMAZ. Onceki tasarimda model emin olmadiginda hicbir
-        sey donmuyordu; kullanici "belirsiz" goruyordu. Oysa belirsizlik
-        yalnizca Y ekseninde -- X besin verisinden kesin hesaplaniyor.
-        Bilgiyi atmak yerine bandini gosteriyoruz.
+    Skor bastırılmıyor. Model emin değilse durum "aralikli" oluyor ve
+    nbs_alt/nbs_ust bandı taşıyor ama sayı yine üretiliyor. Çünkü
+    belirsizlik sadece Y'de; X besin verisinden kesin hesaplanıyor,
+    ikisini birden atmak bilgiyi çöpe atmak olurdu.
     """
-    # Mutfak bileseni yonlendirmesi -- ana olcege girmez.
-    # Karar: NOVA 2 ayri olcekte skorlanacak (docs/decisions.md adim 2).
     if p2 is not None and p2 >= mutfak_esigi:
         return NBSSonuc(profil=profil, durum="mutfak_bileseni")
 
     if p1 is None or p4 is None:
-        return NBSSonuc(profil=profil, durum="eksik_veri", eksik=("nova_olasiliklari",))
+        return NBSSonuc(
+            profil=profil, durum="eksik_veri", eksik=("nova_olasiliklari",)
+        )
 
     _, eksik = ham_nrf(besinler, cfg, profil)
     if eksik:
         return NBSSonuc(profil=profil, durum="eksik_veri", eksik=eksik)
 
-    # Guven, modelin en yuksek sinif olasiligi.
     olasiliklar = [v for v in (p1, p2, p3, p4) if v is not None]
     guven = max(olasiliklar)
 
     x, ham = x_ekseni(besinler, cfg, profil)
     y = y_ekseni(p1, p4)
-    nbs = cfg.w * x + (1.0 - cfg.w) * y
 
-    # Belirsizlik bandi. Ikinci en olasi sinifa dusen kutle en iyi ve en
-    # kotu yone kaydirilarak Y'nin oynayabilecegi aralik bulunur.
-    # X'te belirsizlik YOK -- besin verisinden hesaplaniyor, model karismiyor.
-    ikinci = sorted(olasiliklar)[-2] if len(olasiliklar) > 1 else 0.0
-    y_alt = y_ekseni(p1, min(p4 + ikinci, 1.0))
-    y_ust = y_ekseni(min(p1 + ikinci, 1.0), p4)
+    # Bandı conformal'daki kümeyle aynı mantıkla kuruyorum. Eskiden burada
+    # sezgisel bir hesap vardı ("ikinci olasılık ters yöne kaysa ne olur")
+    # ama skorla.py conformal kullanıyordu -- iki yol farklı sonuç veriyordu.
+    # Tek tanım daha iyi.
+    from .conformal import SINIF_Y, esik_yukle
+
+    try:
+        esik = esik_yukle()
+    except FileNotFoundError:
+        esik = 1.0 - guven_esigi  # kalibrasyon yoksa güven eşiğine düş
+
+    P = {1: p1, 2: p2 or 0.0, 3: p3 or 0.0, 4: p4}
+    kume = tuple(s for s, olasilik in P.items() if olasilik >= 1.0 - esik)
+    if not kume:
+        kume = (max(P, key=lambda k: P[k]),)
+    y_degerleri = [SINIF_Y[s] for s in kume]
 
     return NBSSonuc(
         x=x,
         y=y,
-        nbs=nbs,
-        nbs_alt=cfg.w * x + (1.0 - cfg.w) * y_alt,
-        nbs_ust=cfg.w * x + (1.0 - cfg.w) * y_ust,
+        nbs=cfg.w * x + (1.0 - cfg.w) * y,
+        nbs_alt=cfg.w * x + (1.0 - cfg.w) * min(y_degerleri),
+        nbs_ust=cfg.w * x + (1.0 - cfg.w) * max(y_degerleri),
         guven=guven,
         ham_nrf=ham,
         profil=profil,
-        durum="tamam" if guven >= guven_esigi else "aralikli",
+        durum="tamam" if len(kume) == 1 else "aralikli",
     )

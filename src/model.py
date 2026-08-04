@@ -1,19 +1,14 @@
-"""NOVA siniflandiricisi -- projedeki TEK ogrenme gorevi.
+"""NOVA siniflandirici. Projedeki tek ogrenme gorevi bu.
 
-Model NOVA'yi tahmin eder. NBS tahmin EDILMEZ; model'in urettigi
-olasiliklardan (p1, p4) Y ekseni hesaplanir, X formulden gelir.
-Bu ayrim sayesinde onceki kurulumdaki dairesellik yapisal olarak yok.
+Model NOVA tahmin ediyor, NBS'yi degil. NBS formulden hesaplaniyor. Bu ayrim
+sayesinde eski kurulumdaki dairesellik yapisal olarak yok.
 
-BAZ CIZGI ZORUNLU
-    Cogunluk sinifini tahmin eden aptal bir model bu veride %59,12
-    tutturuyor. Bir siniflandiricinin "iyi" olmasi bu sayiyi gecmesine
-    bagli. Baz cizgi raporlanmadan verilen dogruluk yorumlanamaz --
-    onceki bildiride bu eksikti.
+Baz cizgiyi de kosuyorum cunku onsuz dogruluk yorumlanamiyor: cogunluk
+sinifini tahmin eden, hicbir sey ogrenmemis bir model bu veride %60 tutturuyor.
+Bildiride bu sayi hic yoktu ve %67,3 onun sadece 7 puan ustundeydi.
 
-SINIF DENGESIZLIGI
-    NOVA 4 %59,4 · NOVA 2 %3,1 -- 19 kat fark. `class_weight="balanced"`
-    ile ele aliniyor. FoodProX (Menichetti ve ark. 2023) SMOTE kullanmis;
-    alternatif olarak denenebilir.
+Sinif dengesizligi ciddi (NOVA 4 %59, NOVA 2 %3 -- 19 kat). class_weight
+dengeleme ile hallediyorum. FoodProX SMOTE kullanmis, o da denenebilir.
 
 Kullanim:
     .venv/Scripts/python.exe -m src.model
