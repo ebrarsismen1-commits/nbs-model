@@ -263,6 +263,110 @@ karşılaştırma bulgusu elde edilir hem takvim korunur.
 
 ---
 
+## 11. TÜRKOMP'ta NOVA nereden gelecek? 🟡
+
+TÜRKOMP 645 gıda içeriyor, 122'si yöresiyle kayıtlı geleneksel gıda —
+"kültürel uyarlama" iddiasının somut karşılığı. Ama **NOVA etiketi yok**,
+oysa NBS'nin yarısı işlenme eksenine dayanıyor.
+
+Üç yol vardı:
+
+| Yol | Neden olmadı / oldu |
+|---|---|
+| Elle etiketleme | Yapılabilir (645 insan ölçeğinde) ama öznel. Projenin merkezine "etiketler güvenilir mi" sorusunu koymuşken kendi elle etiketimi sorgusuz kabul etmek tutarsız |
+| Modeli koşturmak | LightGBM OFF'un paketli ürünlerinde eğitildi. Çiğ acur ve Van yoğurdu dağılım dışı |
+| **Langual'dan türetmek** | TÜRKOMP her gıdaya zaten ~18 Langual kodu atamış; bu kodlar işlenmeyi yapısal olarak taşıyor |
+
+**KARAR: Langual fasetlerinden kural ile türetilecek, doğrulama körlemeli
+elle etiketlemeyle yapılacak.** (2026-08-05) — `src/langual.py`
+
+### Neden Langual işe yarayabilir
+
+Langual gıdayı fasetlere ayırıp kodluyor. `H` fasetinin doğrudan alt
+terimleri NOVA'nın ekseninin ta kendisi:
+
+> COMPONENT REMOVED · COMPONENT SUBSTITUTED · FOOD MODIFIED ·
+> INGREDIENT ADDED · NO TREATMENT APPLIED
+
+NOVA 4'ün tanımı zaten "ev mutfağında kullanılmayan maddelerle
+formülasyon" — yani bileşen ikamesi ve ekleme. İşlenme taşıyan fasetler:
+`F` (ısıl işlem), `G` (pişirme), `H` (uygulanan işlem), `J` (koruma),
+`Z` (ek özellik).
+
+### TUZAK — TÜRKOMP'un Türkçe çevirisine güvenilmez
+
+Sızma zeytinyağının H kodu `H0001`. TÜRKOMP bunu **"İŞLEM UYGULANMAMIŞ"**
+diye çevirmiş. Langual'da `H0001 = TREATMENT APPLIED NOT KNOWN` —
+yani **"bilinmiyor"**. Aynı fasette `H0003 = NO TREATMENT APPLIED` ayrı bir
+kod ve Türkçesi neredeyse aynı ("İŞLEM GÖRMEMİŞTİR").
+
+Çeviriye dayanıp kural yazsaydım zeytinyağını NOVA 1 sayardım. **Kanıt
+yokluğu, işlem yokluğu değildir.** Bu yüzden `src/langual.py` içindeki her
+kod adı Langual'ın kendi tezorundan alındı, TÜRKOMP'tan değil. Test olarak
+da kilitlendi (`test_bilinmiyor_islem_yok_sayilmaz`).
+
+### Kural sırası keyfi değil
+
+Sızma zeytinyağı hem `A0453` (FATS AND OILS) hem `Z0112` (FOOD INDUSTRY
+PREPARED) taşıyor. Z0112'ye önce bakan bir kural onu NOVA 4 yapardı.
+**Sanayide üretilmiş olmak ultra-işlenmiş olmak değil**; NOVA 2'nin tanımı
+zaten "doğadan çıkarılan mutfak bileşeni". Bu yüzden mutfak bileşeni
+kontrolü ultra kontrolünden önce geliyor.
+
+Yan bulgu: Langual'ın mutfak bileşeni ayrımı, 2 numaralı kararda PAHO'ya
+dayanarak kurduğumuz MBS kapsamıyla örtüşüyor. **MBS tasarımı bağımsız bir
+uluslararası standartla dışarıdan doğrulanmış oldu.**
+
+### Çıktı neden tek sayı değil
+
+`H0225` "bileşen eklenmiş" diyor ama neyin eklendiğini söylemiyor — tuzsa
+NOVA 3, renklendiriciyse NOVA 4. Alt kodu görmeden ayırt edilemez. Bu
+durumda kural `{3, 4}` döndürüyor.
+
+Projenin geri kalanında da böyle yapıyoruz: model emin değilse skor
+bastırılmıyor, bant taşınıyor (güven eşiği 0,65; conformal küme). Kural emin
+değilse de aynısı olmalı. "Bilmiyorum"u tek sayıya yuvarlamak belirsizliği
+yok etmez, gizler.
+
+### Doğrulama tasarımı — henüz koşulmadı
+
+1. Kural yazılır (**bitti**)
+2. ~100 TÜRKOMP gıdası NOVA tanımına göre elle etiketlenir — **kural
+   yazıldıktan sonra, körlemeli.** Diyetisyen denetim formundaki yöntemin
+   aynısı
+3. Karışıklık matrisi + sınıf bazlı uyum ölçülür
+4. Uyum yüksekse 645 gıdaya uygulanır; düşükse elle etiketlemeye dönülür ve
+   bu bir bulgu olarak raporlanır
+
+`kapsam_raporu()` bu işin ilk adımı: kural kaç kayıtta karar verebiliyor?
+Kesinlik oranı düşükse kural kullanılamaz demektir.
+
+### Açık kalanlar
+
+- **ACIK-L1** — `A0129` ("rafine ve kısmen rafine edilmiş gıda") adı
+  TÜRKOMP çevirisinden alındı, Langual'dan teyit **edilmedi**. Kural bu koda
+  dayanacaksa önce teyit edilmeli.
+- **ACIK-L2** — NOVA 2 kümesinde şu an yalnızca yağ ekseni (`A0453`) var.
+  Tuz ve şeker ürün tipi kodları veri gelince eklenecek.
+- **J fasetinin doluluğu şüpheli.** TÜRKOMP çiğ acura `J0001` (koruma
+  bilinmiyor) vermiş; `J0003` (koruma yok) beklenirdi. Faset zayıf
+  doldurulmuşsa NOVA 1 ayrımı bu eksenden yapılamaz. 645 gıdanın kod
+  dağılımı görülmeden bilinemez.
+
+### Lisans — bu kararı bloklayan şey
+
+TÜRKOMP verisi ücretsiz erişilebilir ama **"izinsiz kopyalanması ve
+dağıtılması yasaktır"**. Ticari kullanım (bilgisayar programı veya internet
+sitesi) sözleşmeye ve yıllık ücrete tabi: 645 gıdanın tamamı için 2026
+fiyatı **176.065 TL/yıl + %20 KDV**. Yetkili kurum Bursa Gıda ve Yem Kontrol
+Merkez Araştırma Enstitüsü.
+
+Bu, Faz 6'yı (FastAPI + ILND) doğrudan etkiliyor. Langual araştırmasının
+şimdi yapılmasının sebebi de bu: kural yürümüyorsa lisans kararı verilmeden
+önce bilinmeli.
+
+---
+
 ## Kaynakça (bu dosyada kullanılanlar)
 
 - Drewnowski, A., & Fulgoni, V. L. (2021). Perspective: How to develop nutrient
@@ -279,5 +383,10 @@ karşılaştırma bulgusu elde edilir hem takvim korunur.
 - Sarda, B., Julia, C., et al. (2024). Complementarity between the updated
   Nutri-Score and the NOVA classification.
   https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10897572/
+- LanguaL™ (2017). *The LanguaL Thesaurus — Systematic Display.* Danish Food
+  Informatics. https://www.langual.org/langual_thesaurus.asp
+- TÜRKOMP (2026). *Ulusal Gıda Kompozisyon Veri Tabanı.* TÜBİTAK TARAL 1007
+  proje no. 107G208. https://turkomp.tarimorman.gov.tr/
+  (veri kullanım koşulları: `/useofdata`)
 - T.C. Sağlık Bakanlığı (2022). *Türkiye Beslenme Rehberi (TÜBER) 2022.*
   https://hsgm.saglik.gov.tr/media/attachments/2025/05/12/turkiye-beslenme-rehberi-2022.pdf
