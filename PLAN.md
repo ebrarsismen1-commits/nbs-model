@@ -15,22 +15,38 @@ nbs-model/
 │   └── processed/    Eğitime hazır, dondurulmuş kümeler.
 │
 ├── src/
-│   ├── prepare.py    dump -> parquet                        [YAZILDI]
-│   ├── profile.py    veri profili, doluluk, dağılım         [YAZILDI]
-│   ├── features.py   özellik üretimi + KAYIT DEFTERİ
-│   ├── nbs.py        BDS formülü — öğrenilmez, hesaplanır
-│   ├── model.py      NOVA sınıflandırıcı
-│   └── evaluate.py   metrikler + baz çizgi karşılaştırması
+│   │  — hat: veriden skora
+│   ├── config.py         sabitler, referans değerler, ACIK-* işaretleri
+│   ├── prepare.py        dump -> parquet
+│   ├── profile.py        veri profili, doluluk, dağılım
+│   ├── dataset.py        marka bazlı bölme, eğitim kümesi
+│   ├── features.py       özellik üretimi + KAYIT DEFTERİ
+│   ├── nbs.py            BDS formülü — öğrenilmez, hesaplanır
+│   ├── model.py          NOVA sınıflandırıcı (LightGBM)
+│   ├── skorla.py         uçtan uca skorlama
+│   ├── mutfak.py         mutfak ölçeğine yönlendirme
+│   │
+│   │  — denetim: sonuca güvenilir mi
+│   ├── kalibrasyon.py    güven eşiği + belirsizlik bandı
+│   ├── conformal.py      kalibre kapsama garantisi (LAC)
+│   ├── etiket_denetimi.py    NOVA etiketi tanımla çelişiyor mu
+│   ├── etiket_gurultusu.py   confident learning
+│   ├── duyarlilik.py     skor referans seçimine dayanıklı mı
+│   ├── usda.py           besin değerlerinin dış kaynakla karşılaştırması
+│   ├── denetim_formu.py  diyetisyen için körlemeli form üretici
+│   └── x_rapor.py        rapor için sayı/figür toplayıcı
 │
 ├── tests/
 │   ├── test_data.py     veri sözleşmesi (satır sayısı, tip, aralık)
 │   ├── test_leakage.py  SIZINTI KAPISI
 │   └── test_nbs.py      formül davranışı (monotonluk, sınırlar)
 │
-├── reports/          figürler, tablolar. Koddan yeniden üretilir.
+├── reports/          figürler, tablolar, *.json sonuçları.
+│                     Koddan yeniden üretilir.
 ├── docs/
-│   ├── off_columns.txt  211 kolonluk envanter            [VAR]
-│   └── decisions.md     karar günlüğü — neden öyle yaptık
+│   ├── off_columns.txt  211 kolonluk envanter
+│   ├── decisions.md     karar günlüğü — neden öyle yaptık
+│   └── rapor/           teknik rapor üretici (belge.js) — sürüm 1.3
 │
 ├── PLAN.md           bu dosya
 └── MANIFEST.md       veri kaydı: kaynak, tarih, hash, satır sayısı
@@ -104,16 +120,24 @@ Yeni hedef: daireyi kırıp doğrusunu kurmak.
 - [x] Model yalnızca NOVA tahmin ediyor; NBS formülden hesaplanıyor
 - [x] Uçtan uca skorlama — 889.291 ürün
 
-### Faz 4 — Gerçek katkı 🟡 YARISI BİTTİ
+### Faz 4 — Gerçek katkı 🟡 KOD TARAFI BİTTİ
+Kalan tek iş kod değil, dışarıdan uzman değerlendirmesi.
 - [x] Etiket denetimi: tanımsal çelişki %0,90, model-etiket ayrışması %10,64.
       **Formdaki %58 iddiası desteklenmedi.**
 - [x] Belirsizlik bandı: model emin değilse skor bastırılmıyor, bant taşınıyor
 - [x] Güven eşiği 0,65 — ölçülerek seçildi
 - [x] Duyarlılık analizi: skor referans seçimine dayanıklı (ρ > 0,98)
-- [ ] Conformal prediction — kalibre kapsama garantisi
-- [ ] Gürültülü etiketle öğrenme (confident learning)
-- [ ] Diyetisyen denetimi — form hazır, 301 öncelikli ürün bekliyor
-- [ ] USDA çapraz doğrulama
+- [x] Conformal prediction (LAC) — α=0,10'da kapsama %90,55, ortalama küme
+      boyutu 1,18. Garanti **marjinal**: sınıf 3'te kapsama %84,44'e düşüyor,
+      bu `reports/conformal.json` içinde açıkça raporlanıyor.
+- [x] Gürültülü etiketle öğrenme (confident learning) — 29.291 ürün şüpheli
+      (%6,45). Temizleyip yeniden eğitmek makro F1'i 0,835 → 0,842 taşıdı.
+      Kazanç küçük; asıl değeri **hangi etiketin şüpheli olduğunu** vermesi.
+- [x] USDA çapraz doğrulama — 4.177 eşleşen üründe medyan fark tüm besinlerde
+      ~0. **Sistematik sapma yok.** Düşük eşleşme oranı (%0,92) coğrafi:
+      USDA yalnızca ABD, OFF'un %46'sı Fransa.
+- [ ] **Diyetisyen denetimi** — form hazır (`reports/nova_denetim_formu.xlsx`),
+      301 öncelikli ürün bekliyor. Kodla ilerlemiyor, uzman girdisi gerekiyor.
 - [ ] (opsiyonel) Eksik veri tahmini
 
 ### Faz 5 — TÜRKOMP
