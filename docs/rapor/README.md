@@ -25,14 +25,17 @@ node docs/rapor/belge.js reports/NBS_Proje_Plani.docx
 
 ## Doğrulama
 
+Üretilen `.docx` dosyası açılmadan önce bozuk olmadığından emin olunmalı —
+`belge.js` geçerli görünen ama Word'ün açamadığı bir dosya üretebilir.
+Herhangi bir OOXML doğrulayıcı iş görür; en basiti dosyayı `python-docx`
+ile açıp paragraf saymak:
+
 ```
-PYTHONIOENCODING=utf-8 PYTHONUTF8=1 \
-  python ~/.claude/skills/docx/scripts/office/validate.py \
-  reports/NBS_Proje_Plani.docx
+python -c "import docx; d=docx.Document('reports/NBS_Proje_Plani.docx'); print(len(d.paragraphs), 'paragraf')"
 ```
 
-Windows'ta `PYTHONIOENCODING` şart — doğrulayıcı kendi çıktısındaki
-ok karakterinde takılıyor.
+Windows'ta doğrulayıcı çalıştırırken `PYTHONIOENCODING=utf-8` gerekebilir;
+Türkçe karakterler ve ok işaretleri konsol kod sayfasında takılıyor.
 
 ## Sayılar nereden geliyor
 
