@@ -178,6 +178,9 @@ sonuç bildirininkinden **16,5 puan daha iyi** çıktı (%83,78 vs %67,3) —
 - ~~BDS formülünün tam tanımı~~ → `src/nbs.py`, kaynaklarıyla (`docs/decisions.md`)
 - ~~Güven eşiği~~ → 0,65, ölçülerek
 - ~~Yönlendirme kuralı~~ → `p₂ ≥ 0,5` mutfak ölçeğine
+- ~~`w` = 0,5 kalacak mı~~ → kalıyor, artık ölçülmüş gerekçesiyle
+  (`src/agirlik.py`). Maksimin denge noktası w\* = 0,52; fark gürültü
+  mertebesinde (ρ = 0,9995). Kesin cevap diyetisyen denetimiyle gelecek.
 
 **Açık kalanlar:**
 
@@ -188,9 +191,7 @@ sonuç bildirininkinden **16,5 puan daha iyi** çıktı (%83,78 vs %67,3) —
 2. **Arketip ağırlıkları kim belirliyor?** Diyetisyen mi, literatür mü?
    Kullanıcı anketi ise **etik kurul onayı gerekir** — formda "gerekmez"
    işaretli, bu çelişki iş paketi başlamadan çözülmeli.
-3. **`w` = 0,5 kalacak mı?** Besin ile işlenme eşit ağırlıkta. Gerekçesi
-   yok, sadece nötr başlangıç.
-4. **Kadın demir aralığı** (11–16 mg), **çinko-fitat bağımlılığı**,
+3. **Kadın demir aralığı** (11–16 mg), **çinko-fitat bağımlılığı**,
    **şeker referansı** (TÜBER sayısal sınır vermiyor) — `src/config.py`
    içinde ACIK-1, ACIK-2, ACIK-3 olarak işaretli.
 

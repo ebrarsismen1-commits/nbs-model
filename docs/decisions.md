@@ -367,6 +367,79 @@ Bu, Faz 6'yı (FastAPI + ILND) doğrudan etkiliyor. Langual araştırmasının
 
 ---
 
+## 12. `w` ağırlığı: neye göre seçildi ✅
+
+`NBS = w·X + (1−w)·Y` — besin ekseni ile işlenme ekseninin göreli ağırlığı.
+Şu ana kadar `w = 0,5` idi ve gerekçesi yoktu: "eşit ağırlık, nötr başlangıç."
+
+**KARAR: `w = 0,5` korunuyor — artık ölçülmüş bir denge noktası olarak.**
+(2026-08-05) — `src/agirlik.py`, `reports/agirlik.json`
+
+### Önce: dış ölçüte karşı optimizasyon neden yapılamaz
+
+İlk refleks `w`'yi bir dış ölçüte karşı optimize etmekti. Ölçtüm:
+
+| Dış ölçüt | En iyi `w` | Neden |
+|---|---|---|
+| Nutri-Score | **0,93** | X ile neredeyse aynı besinleri kullanıyor |
+| Katkı sayısı | **0,00** | NOVA ile birlikte hareket ediyor |
+| NOVA grubu | **0,00** | Y zaten NOVA'dan türetiliyor |
+
+**Her ölçüt kendi eksenini geri veriyor.** Nutri-Score'a göre optimize
+etseydim `w = 1` çıkardı ve "işlenme önemsiz" demiş olurdum — oysa bunu veri
+söylemedi, kurulum söyledi.
+
+Bu, bildiriyi bozan hatanın aynı sınıfı: cevabı zaten içeren bir kuruluma
+cevabı sordurmak. İkinci kez aynı tuzağa düşmemek için buraya yazıyorum.
+
+### Bunun yerine sorulan soru
+
+*"Hangi `w` doğru?"* değil — bu soru dış doğruluk olmadan cevaplanamaz.
+*"Hangi `w` iki ekseni de canlı tutuyor?"* — bu cevaplanabilir.
+
+Her ekseni kendi ulaşabildiği en iyi uyuma göre normalize edip, **en zayıf
+eksenin en yüksek olduğu noktayı** arıyorum (maksimin). Yani skorun iki bilgi
+kaynağından birine çökmesini engelleyen nokta.
+
+Normalizasyon şart: katkı sayısı zaten Nutri-Score'dan zayıf bir sinyal; ham
+korelasyonları karşılaştırsaydım maksimin her zaman güçlü ekseni seçerdi ve
+ölçüm bir şey ölçmemiş olurdu. Bu bir testle kilitli
+(`test_normalize_etmeden_zayif_eksen_hep_kaybeder`).
+
+### Sonuç
+
+```
+X–Y korelasyonu   0,434     iki eksen gerçekten farklı bilgi taşıyor
+w*                0,520     maksimin denge noktası
+bootstrap %5–95   [0,520 – 0,525]
+```
+
+`w* = 0,52`, `0,5`'ten istatistiksel olarak ayırt edilebiliyor. Ama pratik
+fark yok:
+
+| | |
+|---|---|
+| Sıralama korelasyonu | **0,9995** |
+| Ortalama sapma | 0,63 puan |
+| En büyük sapma | 2,00 puan |
+
+0,02'lik bir kayma için bütün sayıları yeniden üretmek gürültüyü bilgi
+sanmak olurdu. `w = 0,5` kalıyor.
+
+**Kazanılan şey:** `w = 0,5` artık "nötr başlangıç" değil. Ölçüldü, denge
+noktasının 0,02 içinde çıktı, ve neden orada olduğu yazılı.
+
+### Sınırlılık
+
+Maksimin de bir tercih, bir keşif değil. *"İki eksen de canlı kalsın"* bir
+değer yargısı — savunulabilir ama veriden çıkmıyor.
+
+`w`'nin gerçek cevabı insan yargısından gelir. **Diyetisyen denetimi (301
+ürün) döndüğünde**, uzman sıralamasına karşı optimize edilerek bulunabilir.
+O zamana kadar bu en iyisi ve raporda böyle sunulmalı.
+
+---
+
 ## Kaynakça (bu dosyada kullanılanlar)
 
 - Drewnowski, A., & Fulgoni, V. L. (2021). Perspective: How to develop nutrient
