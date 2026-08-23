@@ -80,3 +80,14 @@ node docs/bilgilendirme.js reports/NBS_Hoca_Bilgilendirme.docx
 
 Sayılar `reports/*.json` dosyalarından okunur; belgede elle yazılmış sayı
 yoktur. Sonuç değişirse belge yeniden üretilir.
+
+## Kısa özet
+
+`docs/ozet.js`, 5 sayfalık siyah-beyaz bir durum özeti üretir — içindekiler ve
+figür yok, tek oturuşta okunur. Renk kullanılmaz; vurgu kalınlık, çerçeve ve
+gri tonlarla yapılır.
+
+```
+export NODE_PATH="$(npm root -g)"
+node docs/ozet.js reports/NBS_Ozet.docx
+```
