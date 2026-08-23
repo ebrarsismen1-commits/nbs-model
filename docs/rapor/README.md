@@ -63,3 +63,20 @@ sonraki iyileştirme.
   `width`) — aksi hâlde Google Docs'ta bozuluyor
 - `ShadingType.CLEAR` kullanılıyor; `SOLID` siyah arka plan üretiyor
 - Madde işaretleri `LevelFormat.BULLET` ile; elle unicode nokta konmuyor
+
+---
+
+## Bilgilendirme belgesi
+
+`docs/bilgilendirme.js`, danışman bilgilendirmesi için daha kısa bir belge
+üretir — durum, formüller, mimari akış, sonuç tabloları, sınırlılıklar ve
+karar bekleyen konular. Figürler `reports/figures/` altından gömülür.
+
+```
+python -m src.figurler                 # once figurler
+export NODE_PATH="$(npm root -g)"
+node docs/bilgilendirme.js reports/NBS_Hoca_Bilgilendirme.docx
+```
+
+Sayılar `reports/*.json` dosyalarından okunur; belgede elle yazılmış sayı
+yoktur. Sonuç değişirse belge yeniden üretilir.
