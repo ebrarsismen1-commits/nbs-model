@@ -85,10 +85,18 @@ def _virgul(*eksenler, x: bool = True, y: bool = True) -> None:
             a.yaxis.set_major_formatter(bicim)
 
 
+# Matplotlib ciktiya kendi imzasini ve uretim tarihini gomuyor
+# ("Software: Matplotlib version..."). Bir sey ele vermiyor ama figur
+# yayina gidiyor; ust veri bosaltiliyor. Tarihin silinmesinin ayri bir
+# faydasi var: ayni girdi ayni bayti uretiyor, yani figurler tekrarlanabilir.
+PNG_USTVERI = {"Software": None}
+PDF_USTVERI = {"Creator": None, "Producer": None, "CreationDate": None}
+
+
 def _kaydet(fig, ad: str) -> None:
     FIG.mkdir(parents=True, exist_ok=True)
-    for uzanti in ("pdf", "png"):
-        fig.savefig(FIG / f"{ad}.{uzanti}")
+    fig.savefig(FIG / f"{ad}.pdf", metadata=PDF_USTVERI)
+    fig.savefig(FIG / f"{ad}.png", metadata=PNG_USTVERI)
     plt.close(fig)
     print(f"  {ad}.pdf + .png")
 
