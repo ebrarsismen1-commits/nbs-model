@@ -138,7 +138,22 @@ Kalan tek iş kod değil, dışarıdan uzman değerlendirmesi.
       USDA yalnızca ABD, OFF'un %46'sı Fransa.
 - [ ] **Diyetisyen denetimi** — form hazır (`reports/nova_denetim_formu.xlsx`),
       301 öncelikli ürün bekliyor. Kodla ilerlemiyor, uzman girdisi gerekiyor.
-- [ ] (opsiyonel) Eksik veri tahmini
+- [x] Eksik veri tahmini — lif darboğazı. Kapsama %19,8 → **%31,3**
+      (kapılı, teslim edilebilir). `src/eksik_veri.py`
+      Çalışmayan yer: lif ≥ 10 g olan ürünlerde kapsama %53,5; üç konformal
+      sürümü de düzeltmedi. Kepekli tahıl, baklagil, kuru meyve doğru
+      skorlanamıyor.
+- [ ] **Metinden skor bandı** — ürünlerin %51,5'inde hiç besin verisi yok,
+      orada tahmin edilecek girdi de yok. Ama isim neredeyse her üründe var.
+      "Çikolatalı kurabiye" + marka, dar bir NBS bandını zaten belirliyor.
+      Çıktı tek sayı değil geniş bant olur; bant mekanizması zaten kurulu,
+      üçüncü bir belirsizlik kaynağı eklenir. Reddetmek yerine belirsizliği
+      taşımak — projenin baştan beri yaptığı şey.
+      *Değerli olduğu yer uçlar:* "15–35" net mesaj verir, "20–60" vermez.
+      *Zorluk:* OFF ürün adları çok dilli ve dağınık; temizlik işin yarısı.
+      *Dayanak:* içindekiler metninden NOVA sınıflandırması literatürde
+      F1 0,979'a çıkmış — metin sinyali besin değerlerinden güçlü olabilir,
+      çünkü NOVA'nın tanımı zaten içindekiler listesine bakıyor.
 
 ### Faz 5 — TÜRKOMP
 - [ ] Eşleştirme katmanı: TÜRKOMP gıda bazlı, OFF ürün bazlı, NOVA etiketi yok
