@@ -1,0 +1,114 @@
+{
+  "amac": "lif tahmini ile kapsama artisi; belirsizlik NBS bandina tasinir",
+  "n_egitim": 536055,
+  "n_kalibrasyon": 178685,
+  "n_test": 178686,
+  "dogruluk": {
+    "medyan_baz_cizgi": {
+      "mae": 2.6977023385491536,
+      "r2": -0.0784006817559113,
+      "hata_1g_alti": 0.2893679415287152,
+      "nbs_sapmasi_puan": 2.0501594699617387
+    },
+    "sadece_model": {
+      "mae": 1.623484503656725,
+      "r2": 0.47064492527012225,
+      "hata_1g_alti": 0.5907681631465251,
+      "nbs_sapmasi_puan": 1.2337914683715658
+    },
+    "model_komsu_harmani": {
+      "mae": 1.6225618212731858,
+      "r2": 0.46657562592552737,
+      "hata_1g_alti": 0.595060609113193,
+      "nbs_sapmasi_puan": 1.2330902620155686
+    }
+  },
+  "konformal": {
+    "yontem": "CQR -- konformalize kuantil regresyon (Romano ve ark. 2019)",
+    "alfa": 0.1,
+    "esik": 0.0,
+    "sabit_esik_g": 3.4353259675556904,
+    "ortalama_genislik_g": 3.0815004400803514,
+    "medyan_genislik_g": 2.4477490048851163,
+    "sabit_kapsama": 0.8989960041637286,
+    "hedef_kapsama": 0.9,
+    "olculen_kapsama": 0.906584735233874,
+    "ortalama_aralik_nbs_puan": 2.3418326101609996,
+    "kosullu_kapsama": {
+      "0-1 g": {
+        "n": 69968,
+        "kapsama": 0.9377572604619254,
+        "sabit_kapsama": 0.9422879030413903
+      },
+      "1-3 g": {
+        "n": 50638,
+        "kapsama": 0.9751964927524783,
+        "sabit_kapsama": 0.9645128164619455
+      },
+      "3-6 g": {
+        "n": 30880,
+        "kapsama": 0.9148316062176166,
+        "sabit_kapsama": 0.9442357512953368
+      },
+      "6-10 g": {
+        "n": 16186,
+        "kapsama": 0.7943284319782528,
+        "sabit_kapsama": 0.7793154578030397
+      },
+      "10-100 g": {
+        "n": 11009,
+        "kapsama": 0.535198473975838,
+        "sabit_kapsama": 0.3719683894995004
+      }
+    },
+    "not": "Kapsama garantisi MARJINALDIR. Lif seviyesine gore kosullu sapma yukarida raporlanmistir. Sabit genislikli aralik yuksek lifte cokuyordu; normalize surum bunu duzeltiyor."
+  },
+  "kapsama": {
+    "toplam_urun": 4535553,
+    "su_an": 896534,
+    "su_an_oran": 0.1976680682598131,
+    "tahminle": 1870611,
+    "tahminle_oran": 0.4124328389503992,
+    "kazanc": 974077,
+    "kat": 2.0864919791106638,
+    "kapili": 1418052,
+    "kapili_oran": 0.3126525034543748,
+    "kapi_esigi_nbs_puan": 2.0,
+    "mutlak_tavan": 2197828,
+    "mutlak_tavan_oran": 0.484577735063398,
+    "not": "Kalan urunlerde hic besin verisi yok; tahmin edilecek bir sey olmadigi icin skorlanamazlar."
+  },
+  "reddetme_kapisi": {
+    "±1.5 puan": {
+      "kabul_orani": 0.40552701386790235,
+      "kapsama": 0.9147139190196241,
+      "yuksek_lif_kapsama": 0.0,
+      "n_yuksek": 737
+    },
+    "±2.0 puan": {
+      "kabul_orani": 0.5353972890993138,
+      "kapsama": 0.9146109461889033,
+      "yuksek_lif_kapsama": 0.0,
+      "n_yuksek": 1041
+    },
+    "±2.5 puan": {
+      "kabul_orani": 0.6556417402594495,
+      "kapsama": 0.9119961759735049,
+      "yuksek_lif_kapsama": 0.0,
+      "n_yuksek": 1507
+    },
+    "±3.0 puan": {
+      "kabul_orani": 0.7458166840155356,
+      "kapsama": 0.9103303893687109,
+      "yuksek_lif_kapsama": 0.0,
+      "n_yuksek": 2022
+    },
+    "kapisiz": {
+      "kabul_orani": 1.0,
+      "kapsama": 0.906584735233874,
+      "yuksek_lif_kapsama": 0.5349555111676049,
+      "n_yuksek": 11014
+    }
+  },
+  "sinirlilik": "Tahmin edilmis lif olculmus lif degildir. Bu degeri kullanan her urun NBS bandini genis dondurmeli ve durum alaninda 'lif tahmin edildi' demelidir."
+}
