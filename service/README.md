@@ -54,3 +54,34 @@ MBS ile NBS **ayrı ölçeklerdir**. Zeytinyağı için MBS 85,5 "kendi türün�
 örneği" demektir, "bu gıda sağlıklıdır" demek değildir. Yan yana konursa
 kullanıcı "zeytinyağı 85, ekmek 42, demek ki yağ daha iyi" diye okur.
 Bu bir tasarım kararıdır ve teknik tarafta çözülemez.
+
+## Etiket okuma — kapsamanın gerçek çözümü
+
+`service/etiket.py`, OCR'ın döktüğü ham metni `/skorla`'nın beklediği besin
+sözlüğüne çevirir. Motora yeni bir şey eklemez; besin değeri üretir, gerisi
+mevcut hat.
+
+```
+kamera → OCR → etiket.ayristir(metin) → /skorla → NBS + bant
+```
+
+Barkodun katalogda olmasına gerek kalmaz.
+
+### Üç tuzak, üçü de ele alındı
+
+**100 g mı porsiyon mu.** Türkiye etiketlerinde ikisi yan yana. Porsiyon
+sütunu okunursa skor *sessizce* yanlış çıkar — sayı makul görünür, kimse
+fark etmez. Sütun başlığı aranır; doğrulanamazsa değer **reddedilir**.
+Bilinmeyen sütunu reddetmek, yanlış sütunu kullanmaktan iyidir.
+
+**Tuz mu sodyum mu.** AB mevzuatı etikette *tuz* yazılmasını ister, formül
+sodyum kullanır: `sodyum = tuz / 2,5`. Çevrilmezse sodyum 2,5 kat yüksek
+görünür.
+
+**Ondalık ayracı.** Türkçe etikette virgül, OCR bazen nokta okur, bazen
+boşluk bırakır ("6, 8"). Ayraçtan sonraki boşluk kapatılır; düz "6 8"
+birleştirilmez — o iki ayrı sayı da olabilir.
+
+Ayrıca Türkçe karakter bozulması (`ş`→`s`, `ğ`→`g`) tolere edilir ve
+biyolojik geçerlilik `src/dataset.py`'deki filtreyle aynı sınırda kontrol
+edilir: her besin 0–100 g.
